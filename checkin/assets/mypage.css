@@ -1,0 +1,25 @@
+/* マイページ (mypage.html) only — everything else comes from app.css, so it looks like the check-in app */
+.mp-members button { min-height: 48px; }
+.mp-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.mp-chip .avatar.sm { width: 28px; height: 28px; font-size: 12px; flex: 0 0 auto; }
+.mp-big { font-weight: 900; font-size: 26px; line-height: 1; }
+.menu .mp-mt { display: block; font-weight: 800; font-size: 16px; line-height: 1.35; }
+.menu .mp-ms { display: block; font-weight: 500; font-size: 13px; color: var(--ink-2); line-height: 1.4; margin-top: 1px; }
+.mp-monthnav { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 6px; }
+.mp-monthnav .icon-btn { width: 48px; height: 48px; }
+.mp-monthnav .icon-btn:disabled { opacity: .3; }
+.mp-list { padding: 4px 16px; }
+.mp-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 56px; }
+.mp-row + .mp-row { border-top: 1px solid var(--line); }
+.mp-date { flex: 0 0 auto; min-width: 74px; font-family: var(--font-num); font-weight: 800; font-size: 14px; color: var(--ink-2); }
+.mp-t { font-weight: 800; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.mp-s { font-size: 13px; color: var(--ink-2); line-height: 1.4; overflow-wrap: anywhere; }
+.mp-amt { flex: 0 0 auto; text-align: right; }
+.mp-amt .num { font-weight: 900; font-size: 16px; }
+.mp-tags { display: flex; gap: 6px; align-items: center; justify-content: flex-end; margin-top: 3px; }
+.mp-way { font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.mp-row .badge { white-space: nowrap; }
+@media (max-width: 360px) {
+  .mp-date { min-width: 64px; font-size: 13px; }
+  .mp-row { gap: 10px; }
+}
