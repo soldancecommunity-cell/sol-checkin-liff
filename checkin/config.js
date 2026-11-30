@@ -5,4 +5,5 @@ window.SOL_CHECKIN_CONFIG = {
   liffId: "2008938862-AlepUDEH",
   cashLiffId: "2008938862-M5N6CXP3",
   adminLiffId: '',
+  mypageLiffId: "2008938862-VDPwcWm6",   // 4.2 マイページ（公式LINEのリッチメニューから開く）
 };
