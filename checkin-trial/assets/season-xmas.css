@@ -1,0 +1,63 @@
+/* クリスマスの見た目（12/1〜12/23）。frontend/js/ui/season.js が期間中だけ読み込む。:root に season-xmas（12/23 は season-xmas23 も）が付いた時だけ効く */
+:root.season-xmas { --brand: #D7263D; --brand-ink: #B3202F; --brand-soft: #FBE3E5; --brand-glow: rgba(215, 38, 61, .26); --xmas-wire: rgba(60, 45, 30, .32); --xmas-green: #1E7B4A; }
+@media (prefers-color-scheme: dark) { :root.season-xmas:not([data-theme="light"]) { --brand-ink: #FF8A95; --brand-soft: #3A1519; --brand-glow: rgba(255, 90, 106, .3); --xmas-wire: rgba(255, 255, 255, .22); --xmas-green: #6FD39A; } }
+:root.season-xmas[data-theme="dark"] { --brand-ink: #FF8A95; --brand-soft: #3A1519; --brand-glow: rgba(255, 90, 106, .3); --xmas-wire: rgba(255, 255, 255, .22); --xmas-green: #6FD39A; }
+.season-xmas .btn-brand { color: #fff; }
+.season-xmas .cal-d.on { color: #fff; }   /* 会員詳細のカレンダー：赤い丸の上の数字は白（黒だと読みにくい） */
+
+/* 上の帯：ロゴにサンタ帽、下にイルミネーション */
+.season-xmas .topbar { position: relative; }
+.season-xmas .brand { position: relative; }
+.season-xmas .brand::before { content: ""; position: absolute; left: -11px; top: -17px; width: 36px; height: 30px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2052%22%3E%3Cpath%20d%3D%22M8%2039%20Q14%2012%2036%206%20Q55%202%2060%2024%20L53%2025%20Q50%2015%2041%2016%20Q47%2026%2050%2039%20Z%22%20fill%3D%22%23D7263D%22%2F%3E%3Cpath%20d%3D%22M36%206%20Q55%202%2060%2024%20L56%2024%20Q52%209%2036%208%20Z%22%20fill%3D%22%23fff%22%20opacity%3D%22.18%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%2235%22%20width%3D%2252%22%20height%3D%2213%22%20rx%3D%226.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%23E7DFD6%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%2257%22%20cy%3D%2226%22%20r%3D%226.5%22%20fill%3D%22%23fff%22%20stroke%3D%22%23E7DFD6%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; transform: rotate(-22deg); pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 2px rgba(0,0,0,.15)); }
+/* もとの文字（Dance Community など）は大きさを変えずに見えなくして、同じ場所に Merry Christmas を重ねる（0px の文字を作らない） */
+.season-xmas .brand-sub { position: relative; visibility: hidden; }
+.season-xmas .brand-sub::after { content: "Merry Christmas"; position: absolute; left: 0; top: 0; white-space: nowrap; visibility: visible; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: none; color: var(--brand-ink); }
+.season-xmas .topbar::before, .season-xmas .topbar::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: -12px; height: 12px; pointer-events: none; }
+.season-xmas .topbar::before { background: linear-gradient(transparent 3px, var(--xmas-wire) 3px 4px, transparent 4px) 0 0/100% 12px no-repeat, radial-gradient(circle at 50% 70%, #D7263D 0 3.2px, transparent 3.8px) 0px 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%, #F2C14E 0 3.2px, transparent 3.8px) 24px 0/48px 12px repeat-x; animation: xmasTwinkle 2.4s ease-in-out infinite; filter: drop-shadow(0 0 3px rgba(255, 190, 90, .55)); }
+.season-xmas .topbar::after { background: radial-gradient(circle at 50% 70%, #2E9E5B 0 3.2px, transparent 3.8px) 12px 0/48px 12px repeat-x,radial-gradient(circle at 50% 70%, #7FC8F0 0 3.2px, transparent 3.8px) 36px 0/48px 12px repeat-x; animation: xmasTwinkle 2.4s 1.2s ease-in-out infinite; filter: drop-shadow(0 0 3px rgba(140, 220, 255, .5)); }
+@keyframes xmasTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+/* 読み込み中：くるくるが赤と緑、まん中がオーナメント */
+.season-xmas .pending-orb::before { border-top-color: #D7263D; border-right-color: #D7263D; }
+.season-xmas .pending-orb::after { border-bottom-color: #2E9E5B; border-left-color: #2E9E5B; }
+.season-xmas .pending-orb .sun { background: radial-gradient(circle at 34% 30%, #FF9AA2 0 8%, #E0384B 40%, #8E1424 100%); box-shadow: 0 0 22px rgba(215, 38, 61, .45); }
+.season-xmas .pending-orb .sun::before { content: ""; position: absolute; left: 50%; top: -5px; width: 9px; height: 6px; margin-left: -4.5px; border-radius: 2px; background: #F2C14E; }
+
+/* 完了：リースのチェック、金と赤の光、リボン */
+.season-xmas .success-hero::before { background: radial-gradient(closest-side, rgba(215, 38, 61, .2), rgba(242, 193, 78, .12) 55%, transparent 75%); }
+.season-xmas .success-mark .ring {
+  background:
+    radial-gradient(circle at 50% 8%, #E53945 0 4.2px, transparent 4.8px),
+    radial-gradient(circle at 21% 22%, #F2C14E 0 3.6px, transparent 4.2px),
+    radial-gradient(circle at 79% 22%, #E53945 0 3.6px, transparent 4.2px),
+    radial-gradient(circle at 9% 54%, #E53945 0 3.6px, transparent 4.2px),
+    radial-gradient(circle at 91% 54%, #F2C14E 0 3.6px, transparent 4.2px),
+    radial-gradient(circle at 24% 84%, #E53945 0 3.6px, transparent 4.2px),
+    radial-gradient(circle at 76% 84%, #E53945 0 3.6px, transparent 4.2px),
+    radial-gradient(circle closest-side, #17663B 0 68%, transparent 69%),
+    repeating-conic-gradient(from 6deg, #1C7444 0 11deg, #2C955B 11deg 22deg);
+  box-shadow: 0 12px 34px rgba(30, 123, 74, .35);
+}
+.season-xmas .success-mark svg { color: #fff; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .25)); }
+.season-xmas .success-mark::after { content: ""; position: absolute; left: 50%; bottom: -9px; width: 46px; height: 30px; margin-left: -23px; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2032%22%3E%3Cpath%20d%3D%22M22%2015%20L13%2030%20L18.5%2029%20L24%2017%20Z%20M26%2015%20L35%2030%20L29.5%2029%20L24%2017%20Z%22%20fill%3D%22%23B71C2C%22%2F%3E%3Cpath%20d%3D%22M24%2013%20C15%202%203%203%205%2012%20C7%2021%2018%2019%2024%2015%20Z%20M24%2013%20C33%202%2045%203%2043%2012%20C41%2021%2030%2019%2024%2015%20Z%22%20fill%3D%22%23D7263D%22%2F%3E%3Cpath%20d%3D%22M8%2010%20C10%206%2016%207%2020%2011%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.35%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%229.5%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%223%22%20fill%3D%22%23B71C2C%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat; animation: pop .5s .35s var(--spring) both; pointer-events: none; }
+.season-xmas .success-mark .ray { background: #F2C14E; }
+.season-xmas .success-mark i.ray:nth-of-type(2n) { background: #D7263D; }
+.season-xmas .success-title::before { content: "Merry Christmas"; display: block; font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif; font-style: italic; font-weight: 700; font-size: 17px; letter-spacing: .02em; color: var(--brand-ink); margin-bottom: 2px; }
+.season-xmas .success-hero::after { content: "🎄 素敵なクリスマスを"; display: block; margin-top: 14px; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--xmas-green); }
+
+/* ===== 12/23 だけの特別仕様 ===== */
+.season-xmas23 .brand-sub::after { content: "Merry Christmas 🎅"; }
+/* 読み込み中：まん中がプレゼント箱（ぴょこぴょこ） */
+.season-xmas23 .pending-orb .sun { inset: 27px; border-radius: 5px; background: linear-gradient(90deg, transparent 40%, #F2C14E 40% 60%, transparent 60%), linear-gradient(transparent 36%, #F2C14E 36% 56%, transparent 56%), #D7263D; box-shadow: 0 0 22px rgba(215, 38, 61, .45); animation: xmasHop .9s ease-in-out infinite; }
+.season-xmas23 .pending-orb .sun::before { top: -9px; width: 20px; height: 10px; margin-left: -10px; border-radius: 0; background: radial-gradient(circle at 28% 60%, #F2C14E 0 4px, transparent 4.6px), radial-gradient(circle at 72% 60%, #F2C14E 0 4px, transparent 4.6px); }
+@keyframes xmasHop { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-6px) rotate(-7deg); } 60% { transform: translateY(0) rotate(6deg); } }
+/* 完了：リースはプレゼント箱が開いた所から出てくる（箱が開く 0.55 秒に合わせて少し遅らせる） */
+.season-xmas23 .success-mark .ring { animation-delay: .5s; }
+.season-xmas23 .success-mark svg path { animation-delay: .78s; }
+.season-xmas23 .success-mark::after { animation-delay: .88s; }
+.season-xmas23 .success-mark .ray { animation-delay: .62s; }
+.season-xmas23 .success-title::before { content: "🎅 Merry Christmas 🎁"; }
+.season-xmas23 .success-hero::after { content: "🎁 今日はクリスマス特別デー 🎁\A素敵なクリスマスを"; white-space: pre-line; line-height: 1.75; }
+@media (prefers-reduced-motion: reduce) {
+  .season-xmas23 .success-mark .ring, .season-xmas23 .success-mark svg path, .season-xmas23 .success-mark::after, .season-xmas23 .success-mark .ray { animation-delay: 0s !important; }
+}
