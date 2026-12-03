@@ -23,3 +23,10 @@
   .mp-date { min-width: 64px; font-size: 13px; }
   .mp-row { gap: 10px; }
 }
+/* 月謝のご契約（SoL Pay と同じ表示・2026-12） */
+.mp-contract { display: flex; flex-direction: column; gap: 8px; }
+.mp-contract.warn { border: 1.5px solid var(--warn-line); }
+.mp-contract .mp-plan { font-weight: 900; font-size: 18px; line-height: 1.35; }
+.mp-contract .mp-note { color: var(--ink-2); line-height: 1.5; }
+.mp-contract .btn { margin-top: 4px; }
+.mp-contract-slot:empty { display: none; }
