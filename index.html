@@ -1,3138 +1,2573 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>SoL Pay（月謝）</title>
+  <title>SoL 受講手続き</title>
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 
   <style>
     :root{
       --bg0:#06070a; --bg1:#0b0d12;
-      --card: rgba(255,255,255,.06);
-      --card2: rgba(255,255,255,.035);
+      --card: rgba(255,255,255,.06); --card2: rgba(255,255,255,.035);
       --line: rgba(255,255,255,.10);
       --text:#eaf0ff; --muted:#a9b4d0;
       --accent:#7c5cff; --accent2:#2dd4bf;
-      --ok:#22c55e; --warn:#f59e0b; --bad:#ff4d6d;
-      --r: 18px;
-      --shadow: 0 24px 80px rgba(0,0,0,.55);
+      --danger:#ff4d6d; --ok:#22c55e;
+      --radius: 18px; --shadow: 0 24px 80px rgba(0,0,0,.55);
     }
     *{ box-sizing:border-box; }
-    html,body{ height:100%; }
     body{
-      margin:0;
-      min-height:100svh;
-      position: relative;
-      overflow-x: hidden;
-      font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: linear-gradient(180deg, #06070a 0%, #0a0c11 48%, #0b0d12 100%);
-      color: var(--text);
-    }
-
-    body::before,
-    body::after{
-      content:"";
-      position: fixed;
-      inset: 0;
-      pointer-events:none;
-      z-index: 0;
-    }
-
-    body::before{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
       background:
-        radial-gradient(1200px 760px at 18% -8%, rgba(124,92,255,.34), transparent 58%),
-        radial-gradient(980px 700px at 108% 8%, rgba(45,212,191,.18), transparent 56%),
-        radial-gradient(760px 520px at 50% 120%, rgba(124,92,255,.10), transparent 64%);
+        radial-gradient(1200px 700px at 10% -10%, rgba(124,92,255,.38), transparent 55%),
+        radial-gradient(900px 600px at 90% 0%, rgba(45,212,191,.20), transparent 55%),
+        radial-gradient(700px 500px at 50% 110%, rgba(124,92,255,.16), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+      display:flex; justify-content:center; align-items:flex-start;
     }
+    .wrap{ width: min(520px, 100%); }
 
-    body::after{
-      background:
-        linear-gradient(180deg, rgba(255,255,255,.015), rgba(255,255,255,0));
-      opacity: .75;
-    }
-
-    .wrap{
-      position: relative;
-      z-index: 1;
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 16px 16px 28px;
-      padding-bottom: calc(28px + env(safe-area-inset-bottom));
-    }
-
-    .wrap{
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 16px 16px 28px;
-      padding-bottom: calc(28px + env(safe-area-inset-bottom));
-    }
-
-    header{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      margin-top: 6px;
-    }
-    .brand{ display:flex; flex-direction:column; gap:2px; }
-    .brand h1{ font-size: 18px; margin:0; letter-spacing:.02em; }
-    .brand .sub{ font-size:12px; color: var(--muted); }
-
-    .pill{
-      display:inline-flex;
-      align-items:center;
-      gap:8px;
-      padding: 8px 10px;
+    .brand{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin: 4px 2px 12px; }
+    .brandLeft{ display:flex; align-items:center; gap:10px; min-width:0; }
+    .logo{
+      width:42px; height:42px; border-radius:14px; overflow:hidden; flex:0 0 auto;
+      background: rgba(255,255,255,.04);
       border: 1px solid var(--line);
-      background: rgba(255,255,255,.03);
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--muted);
-      white-space: nowrap;
+      box-shadow: 0 12px 28px rgba(0,0,0,.25);
+      display:flex; align-items:center; justify-content:center;
     }
-    .dot{
-      width:8px; height:8px; border-radius:999px;
-      background: rgba(255,255,255,.35);
-      box-shadow: 0 0 0 3px rgba(255,255,255,.05);
-    }
-    .dot.ok{ background: var(--ok); box-shadow: 0 0 0 3px rgba(34,197,94,.14); }
-    .dot.warn{ background: var(--warn); box-shadow: 0 0 0 3px rgba(245,158,11,.14); }
-    .dot.bad{ background: var(--bad); box-shadow: 0 0 0 3px rgba(255,77,109,.14); }
+    .logo img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .brandText{ min-width:0; }
+    .brandText .title{ margin:0; font-size:18px; font-weight:900; letter-spacing:.2px; line-height:1.15; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .brandText .subtitle{ margin:2px 0 0; font-size:12px; color:rgba(169,180,208,.85); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .pill{ font-size:12px; color:var(--muted); border:1px solid var(--line); padding:7px 10px; border-radius:999px; background: rgba(255,255,255,.03); }
 
-    .hero{
-      margin-top: 14px;
-      border: 1px solid var(--line);
-      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
-      border-radius: var(--r);
-      padding: 14px 14px;
-      box-shadow: var(--shadow);
-    }
-    .hero .row{ display:flex; flex-direction:column; gap:10px; }
-    .hero .title{ font-size: 14px; margin:0; color: var(--text); }
-    .hero .desc{ margin:6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+    .card{ background: linear-gradient(180deg, var(--card), var(--card2)); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .cardHeader{ padding:18px 18px 14px; border-bottom:1px solid var(--line); background: rgba(255,255,255,.02); }
+    .cardHeader h2{ margin:0 0 6px; font-size:20px; font-weight:900; letter-spacing:.2px; }
+    .cardHeader p{ margin:0; font-size:12px; color:rgba(169,180,208,.92); line-height:1.55; }
+    .content{ padding:16px 18px 18px; }
 
-    /* ★ 対象会員情報エリア：横並びカード */
-    .kv{
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 12px;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 12px;
-      background: rgba(255,255,255,.03);
+    .banner{
+      display:none; border: 1px solid var(--line); background: rgba(255,255,255,.03);
+      padding: 12px 12px; border-radius: 14px; margin-bottom: 12px;
+      font-size: 13px; line-height: 1.45;
     }
-    .kv .label{
-      font-size: 11px;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-    .kv .value{
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing:.02em;
-      white-space: nowrap;
-    }
-    .kv-divider{
-      width: 1px; height: 16px;
-      background: rgba(255,255,255,.12);
-      flex-shrink: 0;
-    }
+    .banner.show{ display:block; }
+    .banner.danger{ border-color: rgba(255,77,109,.38); background: rgba(255,77,109,.10); color:#ffd3dc; }
+    .banner.info{ border-color: rgba(169,180,208,.26); background: rgba(169,180,208,.08); color: rgba(234,240,255,.92); }
 
-    .chip{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      padding: 6px 10px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255,255,255,.03);
-      color: var(--text);
-      font-size: 12px;
+    .hintBanner{
+      display:none; margin-bottom:12px; border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04); padding:10px 12px; border-radius:14px;
+      font-size:12px; color:rgba(169,180,208,.95); line-height:1.5;
     }
-    .chip b{ font-weight:700; }
+    .hintBanner.show{ display:block; }
 
-    .sectionTitle{
-      margin: 18px 2px 10px;
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing:.04em;
+    label{ display:block; font-size:12px; color:rgba(169,180,208,.95); margin: 10px 2px 6px; }
+
+    .grid{ display:grid; grid-template-columns: 1fr; gap:10px; margin-top:8px; }
+    @media (min-width: 420px){ .grid{ grid-template-columns: 1fr 1fr; } }
+
+    /* ★ 対象会員表示 */
+    .memberTarget{
+      display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      background:rgba(255,255,255,.03);
+      margin-bottom:12px;
     }
-
-    .grid{ display:grid; grid-template-columns: 1fr; gap: 10px; }
-
-    .plan{
-      border: 1px solid var(--line);
-      border-radius: var(--r);
-      background: rgba(255,255,255,.045);
-      overflow:hidden;
+    .memberTargetLabel{
+      font-size:11px; color:var(--muted); white-space:nowrap;
     }
-    .plan .top{
-      padding: 14px 14px 12px;
-      display:flex;
-      justify-content:space-between;
-      align-items:flex-start;
-      gap: 12px;
+    .memberTargetName{
+      font-size:14px; font-weight:700; flex:1; min-width:0;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     }
-    .plan h3{ margin:0; font-size: 15px; letter-spacing:.02em; }
-    .plan .meta{ margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-
-    .price{ text-align:right; min-width: 118px; }
-    .price .yen{ font-size: 18px; font-weight: 800; letter-spacing:.02em; }
-    .price .per{ font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .plan .bottom{
-      border-top: 1px solid rgba(255,255,255,.08);
-      padding: 10px 12px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      background: rgba(0,0,0,.12);
+    .memberTargetId{
+      font-size:10px; color:var(--muted); width:100%; margin-top:-4px;
+      padding-left: 4px; letter-spacing:.02em;
     }
-    .plan.recommended{
-      border-color: rgba(124,92,255,.28);
-      box-shadow: 0 18px 54px rgba(124,92,255,.10);
-      background: linear-gradient(180deg, rgba(124,92,255,.10), rgba(255,255,255,.035));
+    .switchMemberBtn{
+      -webkit-appearance:none; appearance:none;
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:20px;
+      background:rgba(255,255,255,.05);
+      color:var(--muted);
+      font-size:12px; padding:6px 14px;
+      cursor:pointer; white-space:nowrap;
+      transition: background .2s, color .2s;
     }
+    .switchMemberBtn:active{ background:rgba(255,255,255,.12); color:var(--text); }
 
-    .badgeReco{
-      display:inline-flex;
-      align-items:center;
-      gap:6px;
-      padding: 6px 9px;
-      border-radius: 999px;
-      background: rgba(124,92,255,.18);
-      border: 1px solid rgba(124,92,255,.34);
-      font-size: 11px;
-      font-weight: 900;
-      color: #ddd6ff;
-      white-space: nowrap;
-    }
-
-    .tags{ display:flex; flex-wrap:wrap; gap: 6px; }
-
-    .btn{
-      appearance:none;
-      border: 0;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-weight: 800;
-      letter-spacing:.02em;
+    .lookupMemberBtn{
+      width:100%; margin-top:10px;
+      -webkit-appearance:none; appearance:none;
+      border:1px solid rgba(124,92,255,.55);
+      border-radius:14px;
+      background:rgba(124,92,255,.12);
+      color:var(--text);
+      font-size:14px; font-weight:700;
+      padding:12px;
       cursor:pointer;
-      color: #0b0d12;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      box-shadow: 0 18px 50px rgba(124,92,255,.25);
-      min-width: 132px;
-      display:inline-flex;
+      transition: background .15s, border-color .15s;
+    }
+    .lookupMemberBtn:active{ background:rgba(124,92,255,.25); }
+    .lookupMemberBtn:disabled{ opacity:.5; cursor:not-allowed; }
+
+    .sectionTag{
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      display:flex;
       align-items:center;
-      justify-content:center;
+      justify-content:space-between;
       gap: 10px;
-      user-select:none;
     }
-    .btn:disabled{
-      cursor:not-allowed;
-      opacity: .55;
-      filter: grayscale(.25);
-      box-shadow:none;
-    }
-    .btn.secondary{
-      background: rgba(255,255,255,.08);
-      color: var(--text);
-      border: 1px solid var(--line);
-      box-shadow:none;
-    }
-    .spinner{
-      width:16px; height:16px;
-      border-radius:999px;
-      border:2px solid rgba(255,255,255,.35);
-      border-top-color: rgba(255,255,255,.95);
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .foot{
-      margin-top: 16px;
-      color: var(--muted);
+    .sectionTag .left{
       font-size: 12px;
-      line-height: 1.7;
-      padding: 2px 4px;
+      color: rgba(169,180,208,.92);
     }
-
-    /* Toast */
-    .toast{
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: calc(14px + env(safe-area-inset-bottom));
-      width: calc(100% - 24px);
-      max-width: 520px;
-      border: 1px solid var(--line);
-      background: rgba(10,12,18,.86);
-      backdrop-filter: blur(10px);
-      border-radius: 16px;
-      padding: 10px 12px;
-      display:none;
-      box-shadow: 0 18px 60px rgba(0,0,0,.55);
-      z-index: 50;
-    }
-    .toast .trow{ display:flex; align-items:flex-start; gap:10px; }
-    .toast .tmsg{
+    .sectionTag .right{
       font-size: 12px;
-      color: var(--text);
-      line-height: 1.5;
-      flex: 1;
-      white-space: pre-wrap;
-    }
-    .toast .tbtn{
-      appearance:none; border:0;
-      background: rgba(255,255,255,.10);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-weight: 700;
-      cursor:pointer;
+      color: rgba(169,180,208,.72);
     }
 
-    /* Picker (member select) */
-    .picker{
-      margin-top: 10px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,.05);
-      border-radius: var(--r);
-      overflow:hidden;
-      box-shadow: 0 18px 50px rgba(0,0,0,.25);
-    }
-    .picker .ph{
-      padding: 12px 12px 10px;
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      background: rgba(0,0,0,.10);
-    }
-    .picker .pt{ font-size: 13px; font-weight: 800; }
-    .picker .pd{ margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; }
-    .picker .list{
-      display:flex;
-      flex-direction:column;
-    }
-    .pickBtn{
-      appearance:none;
-      border:0;
-      border-top: 1px solid rgba(255,255,255,.08);
-      background: transparent;
-      color: var(--text);
-      padding: 12px 12px;
-      text-align:left;
-      cursor:pointer;
-    }
-    .pickBtn:first-child{ border-top:0; }
-    .pickBtn:hover{ background: rgba(255,255,255,.04); }
-    .pickName{ font-weight: 800; font-size: 14px; }
-    .pickSub{ margin-top: 4px; font-size: 11px; color: var(--muted); }
-
-    /* ★ 電話番号入力エリア（テーマ統一・スマホ対応） */
-    .phoneLinkBox{
-      margin-top: 10px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,.05);
-      border-radius: var(--r);
-      box-shadow: 0 18px 50px rgba(0,0,0,.25);
-      padding: 14px 14px 16px;
-    }
-    .phoneLinkLead{
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-      line-height: 1.6;
-    }
-    .phoneLinkRow{
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-    }
-    .phoneLinkInput{
-      flex: 1;
-      min-width: 0;
-      background: rgba(255,255,255,.07);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 12px;
-      color: var(--text);
-      font-size: 16px;
-      padding: 12px 14px;
-      outline: none;
-      -webkit-appearance: none;
-      transition: border-color .15s;
-    }
-    .phoneLinkInput::placeholder{ color: var(--muted); opacity: 1; }
-    .phoneLinkInput:focus{ border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,92,255,.25); }
-    .phoneLinkBtn{
-      flex-shrink: 0;
-      appearance: none;
-      -webkit-appearance: none;
-      border: none;
-      border-radius: 12px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      padding: 12px 18px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: opacity .15s;
-      touch-action: manipulation;
-    }
-    .phoneLinkBtn:hover{ opacity: .85; }
-    .phoneLinkBtn:active{ opacity: .70; }
-
-    /* ★ 選択済み会員名：kvカード内インライン表示 */
-    .memberNameInline{
-      display: none;
-      align-items: center;
-      gap: 5px;
-      color: var(--text);
-    }
-
-    .actionCard{
-      margin-top: 14px;
-      border: 1px solid rgba(255,255,255,.10);
-      border-radius: var(--r);
-      background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.03));
-      box-shadow: 0 18px 50px rgba(0,0,0,.22);
+    .classCard{
+      border:1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      border-radius:16px;
+      padding:12px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      cursor:pointer; user-select:none;
+      transition: transform .08s ease, border-color .15s ease, background .15s ease, opacity .15s ease;
+      position: relative;
       overflow: hidden;
     }
-    .actionCardHead{
-      padding: 13px 14px 10px;
-      border-bottom: 1px solid rgba(255,255,255,.08);
-      background: rgba(255,255,255,.02);
-    }
-    .actionCardHead .ttl{
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: .02em;
-    }
-    .actionCardHead .sub{
-      margin-top: 5px;
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-    .actionCardBody{
-      padding: 12px 14px 14px;
-      display: grid;
-      gap: 10px;
+    .classCard:active{ transform: translateY(1px); }
+    .className{ font-size:15px; font-weight:800; letter-spacing:.1px; line-height:1.2; }
+    .classMeta{ font-size:12px; color:rgba(169,180,208,.85); margin-top:2px; }
+
+    .rightWrap{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex:0 0 auto;
+      min-width: fit-content;
     }
 
-    .btn.portalBtn{
-      width: 100%;
-      min-height: 52px;
-      border-radius: 16px;
-      font-size: 15px;
-      font-weight: 900;
-      justify-content: center;
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06);
+      flex:0 0 auto;
     }
 
-    .subActionRow{
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .btn.ghost{
-      width: 100%;
-      min-height: 46px;
-      background: rgba(255,255,255,.04);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,.12);
-      box-shadow: none;
-    }
-
-    .foot{
-      margin-top: 14px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-      padding: 2px 4px;
-    }
-
-    .foot strong{
-      color: rgba(234,240,255,.92);
-      font-weight: 800;
-    }
-
-    @media (max-width: 460px){
-      .plan .bottom{
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .tags{
-        width: 100%;
-      }
-      .btn{
-        width: 100%;
-        min-width: 0;
-      }
-      .price{
-        min-width: 104px;
-      }
-    }
-
-    @media (max-width: 360px){
-      .price{ min-width: 100px; }
-      .btn{ min-width: 120px; }
-    }
-
-    /* ★タブ切り替え（月謝選択） */
-    .planTabs{
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    
-    .planTab{
-      min-width: 0;
-      appearance: none;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 14px;
-      background: rgba(255,255,255,.04);
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 10px 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all .2s;
-      white-space: normal;
-      text-align: center;
-      line-height: 1.3;
-      min-height: 58px;
-      overflow-wrap: anywhere;
-      word-break: keep-all;
-    }
-    .planTab.active{
+    .classCard.selected{
+      border-color: rgba(124,92,255,.55);
       background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(45,212,191,.12));
-      border-color: rgba(124,92,255,.40);
-      color: var(--text);
-      box-shadow: 0 0 0 1px rgba(124,92,255,.18) inset;
+      box-shadow: 0 12px 30px rgba(124,92,255,.10);
     }
-    .planTabIcon{ font-size: 15px; }
-    .switchMemberBtn{
-      appearance: none;
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 20px;
-      background: rgba(255,255,255,.05);
-      color: var(--muted);
-      font-size: 12px;
-      padding: 7px 18px;
-      cursor: pointer;
-      transition: all .2s;
-    }
-    .switchMemberBtn:hover{ background: rgba(255,255,255,.10); color: var(--fg); }
+    .classCard.selected .dot{ background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: rgba(255,255,255,.22); }
 
-    /* ★ 決済履歴ボタン */
-    .historyBtn{
-      appearance: none; -webkit-appearance: none;
-      border: 1px solid rgba(255,255,255,.15);
-      border-radius: 999px;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 6px 16px;
-      cursor: pointer;
-      transition: border-color .15s, color .15s;
-      touch-action: manipulation;
+    .classCard.today{
+      border-color: rgba(45,212,191,.55);
+      background: linear-gradient(135deg, rgba(45,212,191,.14), rgba(124,92,255,.12));
+      box-shadow: 0 14px 36px rgba(45,212,191,.12);
     }
-    .historyBtn:hover{ border-color: rgba(255,255,255,.35); color: var(--text); }
-
-    /* ★★ ローディングオーバーレイ */
-    .solOverlay{
-      position: fixed;
-      inset: 0;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      background: rgba(6, 7, 10, 0.82);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
+    .classCard.today::before{
+      content:"";
+      position:absolute; inset:-1px;
+      background: linear-gradient(135deg, rgba(45,212,191,.55), rgba(124,92,255,.55));
+      opacity:.22;
+      pointer-events:none;
+      border-radius:16px;
+      mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      padding:1px;
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
     }
-    .solOverlay.active{
-      opacity: 1;
-      pointer-events: all;
-    }
-    /* SoL ロゴ */
-    .solOverlay-logo{
-      font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      font-size: 38px;
-      font-weight: 900;
-      letter-spacing: .08em;
-      color: #fff;
-      /* グラデーション文字 */
-      background: linear-gradient(135deg, #a78bfa 0%, #2dd4bf 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    /* スピナーリング */
-    .solOverlay-spinner{
-      position: relative;
-      width: 52px;
-      height: 52px;
-    }
-    .solOverlay-ring{
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 3px solid transparent;
-      animation: solSpin 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
-    .solOverlay-ring:nth-child(1){
-      border-top-color: #7c5cff;
-      animation-delay: 0s;
-    }
-    .solOverlay-ring:nth-child(2){
-      border-right-color: #2dd4bf;
-      animation-delay: -0.4s;
-      inset: 6px;
-    }
-    .solOverlay-ring:nth-child(3){
-      border-bottom-color: rgba(124,92,255,0.4);
-      animation-delay: -0.8s;
-      inset: 12px;
-    }
-    @keyframes solSpin{
-      0%   { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    /* 読み込み中テキスト */
-    .solOverlay-label{
-      font-size: 13px;
-      color: rgba(255,255,255,0.55);
-      letter-spacing: .1em;
-      animation: solPulse 1.6s ease-in-out infinite;
-    }
-    @keyframes solPulse{
-      0%, 100% { opacity: 0.4; }
-      50%       { opacity: 1;   }
+    .classCard.today .dot{
+      background: rgba(45,212,191,.22);
+      border-color: rgba(45,212,191,.38);
     }
 
-    /* ★ モーダル */
-    .historyModal{
-      position: fixed; inset: 0; z-index: 100;
-      display: flex; flex-direction: column;
-      background: rgba(0,0,0,.7);
-      backdrop-filter: blur(6px);
+    .todayBadge{
+      font-size:11px;
+      font-weight:900;
+      padding:5px 8px;
+      border-radius:999px;
+      color:#0b0d12;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      box-shadow: 0 10px 24px rgba(124,92,255,.14);
+      line-height: 1;
+      white-space: nowrap;
     }
-    .historySheet{
-      margin-top: auto;
-      background: #0e1017;
-      border-top: 1px solid rgba(255,255,255,.10);
-      border-radius: 24px 24px 0 0;
-      max-height: 80svh;
-      display: flex; flex-direction: column;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    .historyHeader{
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 20px 12px;
-      border-bottom: 1px solid rgba(255,255,255,.07);
-    }
-    .historyHeader h2{ margin: 0; font-size: 16px; font-weight: 800; }
-    .historyClose{
-      appearance: none; -webkit-appearance: none;
-      border: none; background: rgba(255,255,255,.08);
-      color: var(--text); border-radius: 50%;
-      width: 30px; height: 30px;
-      font-size: 16px; cursor: pointer; line-height: 30px; text-align: center;
-    }
-    .historyBody{
-      overflow-y: auto; flex: 1;
-      padding: 8px 16px 24px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .historyEmpty{
-      text-align: center; color: var(--muted);
-      padding: 40px 0; font-size: 13px;
-    }
-    .historyItem{
-      border-bottom: 1px solid rgba(255,255,255,.06);
-      padding: 14px 2px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .historyItem:last-child{ border-bottom: none; }
-    .historyItemTop{
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .historyItemName{ font-size: 14px; font-weight: 700; flex: 1; }
-    .historyItemAmount{ font-size: 14px; font-weight: 800; white-space: nowrap; }
-    .historyItemMeta{
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    }
-    .historyItemDate{ font-size: 11px; color: var(--muted); }
-    .historyItemMethod{ font-size: 11px; color: var(--muted); }
-    .receiptBtn{
-      appearance: none; -webkit-appearance: none;
-      border: 1px solid rgba(45,212,191,.4);
-      border-radius: 999px;
-      background: rgba(45,212,191,.08);
-      color: #2dd4bf;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 7px 18px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: background .15s;
-      min-height: 36px;
-    }
-    .receiptBtn:hover{ background: rgba(45,212,191,.18); }
-    .receiptBtn:disabled{ opacity: .5; cursor: default; }
-    .historyLoading{
-      text-align: center; color: var(--muted);
-      padding: 40px 0; font-size: 13px;
-    }
-    .planPanel{ animation: fadeIn .18s ease; }
-    @keyframes fadeIn{ from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:none} }
 
-    /* ★手動月謝パネル専用スタイル */
-    .manualNote{
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      background: rgba(245,158,11,.08);
-      border: 1px solid rgba(245,158,11,.22);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+    .doneBadge{
+      font-size:11px;
+      font-weight:900;
+      padding:5px 8px;
+      border-radius:999px;
+      color:#0b0d12;
+      background: rgba(34,197,94,.95);
+      box-shadow: 0 10px 24px rgba(34,197,94,.16);
+      line-height: 1;
+      white-space: nowrap;
     }
-    .manualNoteIcon{ font-size: 18px; flex-shrink: 0; margin-top: 1px; }
-    .manualNoteTitle{
-      font-size: 13px;
-      font-weight: 800;
-      color: rgba(251,191,36,.95);
-      margin-bottom: 4px;
+
+    .doubleClassBadge{
+      font-size:11px;
+      font-weight:900;
+      padding:5px 8px;
+      border-radius:999px;
+      color:#fff;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      box-shadow: 0 10px 24px rgba(249,115,22,.25);
+      line-height: 1;
+      white-space: nowrap;
     }
-    .manualNoteDesc{
-      font-size: 12px;
-      color: rgba(245,158,11,.75);
-      line-height: 1.6;
-    }
-    .manualNoteDesc strong{
-      color: rgba(251,191,36,.90);
-      font-weight: 800;
-    }
-    .planManual{
-      border-color: rgba(255,255,255,.07);
-      background: rgba(255,255,255,.025);
-      opacity: 0.92;
-    }
-    .chipManual{
-      background: rgba(245,158,11,.08);
-      border-color: rgba(245,158,11,.20);
-      color: rgba(251,191,36,.80);
-    }
-    .btnManual{
-      background: rgba(255,255,255,.10);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,.16);
+
+    .classCard.done{
+      opacity: .55;
+      cursor: not-allowed;
+      transform: none !important;
+      border-color: rgba(34,197,94,.30);
+      background: rgba(255,255,255,.02);
       box-shadow: none;
-      font-weight: 700;
     }
-    .btnManual:hover:not(:disabled){
-      background: rgba(255,255,255,.15);
+    .classCard.done::before{ display:none; }
+    .classCard.done .dot{
+      background: rgba(34,197,94,.20);
+      border-color: rgba(34,197,94,.30);
     }
 
-    /* ===================================================
-       ★ 案内ポップアップ（初回登録・家族のスマホ追加・エラー案内）
-       =================================================== */
-    .guideModal{
-      position: fixed; inset: 0; z-index: 150;
-      display: none; align-items: center; justify-content: center;
-      padding: 18px;
-      background: rgba(0,0,0,.72);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    /* ★ 自動判別クラス表示カード（自動チェックイン用） */
+    .autoClassCard{
+      margin-top:8px; padding:14px 16px;
+      border:1px solid rgba(124,92,255,.35); border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,.10), rgba(45,212,191,.06));
     }
-    .guideModal.show{ display: flex; animation: fadeIn .18s ease; }
-    .guideCard{
-      width: min(460px, 100%);
-      max-height: 88svh;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background: linear-gradient(180deg, #141821, #0d1016);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 22px;
-      box-shadow: 0 24px 80px rgba(0,0,0,.7);
-      padding: 22px 18px 18px;
+    .autoClassLabel{ font-size:11px; letter-spacing:.14em; color:rgba(169,180,208,.85); text-transform:uppercase; }
+    .autoClassName{ font-size:18px; font-weight:900; margin-top:4px; line-height:1.25; }
+    .autoClassMeta{ font-size:12px; color:rgba(169,180,208,.9); margin-top:4px; }
+    .autoClassCard.unresolved{
+      border-color: rgba(255,196,0,.45);
+      background: linear-gradient(135deg, rgba(255,196,0,.10), rgba(255,255,255,.02));
     }
-    .guideIcon{
-      width: 52px; height: 52px; margin: 0 auto 12px;
+
+    /* ★ 完了画面：続けて別会員チェックインボタン */
+    .nextMemberBtn{
+      margin-top:14px; width:100%;
+      background:rgba(255,255,255,.05); color:var(--text);
+      border:1px solid var(--line); border-radius:12px;
+      padding:12px 14px; font-size:14px; font-weight:700; cursor:pointer;
+    }
+    .nextMemberBtn:active{ background:rgba(255,255,255,.10); }
+
+    .field{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px;
+      display:flex; align-items:center; gap:10px;
+      margin-top:8px;
+    }
+    .field input{
+      width:100%; border:0; outline:none; background:transparent;
+      color:var(--text); font-size:16px;
+    }
+    .field input::placeholder{ color: rgba(169,180,208,.65); }
+    .hint{ font-size:12px; color:rgba(169,180,208,.80); margin-top:6px; }
+
+    /* ===== 電話番号入力欄の強化（インライン） ===== */
+    .phoneWrap{
+      margin-top: 16px !important;
+      padding: 14px;
+      border: 1.5px solid rgba(124,92,255,.55);
       border-radius: 16px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px;
-      background: linear-gradient(135deg, rgba(124,92,255,.85), rgba(45,212,191,.85));
-      box-shadow: 0 14px 36px rgba(124,92,255,.30);
-    }
-    .guideIcon.warn{ background: linear-gradient(135deg, rgba(245,158,11,.85), rgba(255,77,109,.75)); box-shadow: 0 14px 36px rgba(245,158,11,.25); }
-    .guideTitle{ text-align: center; font-size: 17px; font-weight: 900; margin-bottom: 10px; line-height: 1.45; white-space: pre-line; }
-    .guideBody{ font-size: 13px; color: rgba(234,240,255,.92); line-height: 1.7; }
-    .guideBody p{ margin: 0 0 10px; }
-    .guideBody b{ color: #fff; }
-    .guideSteps{ margin: 4px 0 10px; padding: 0; list-style: none; counter-reset: gs; }
-    .guideSteps li{
+      background: linear-gradient(180deg, rgba(124,92,255,.10), rgba(124,92,255,.03));
+      box-shadow: 0 10px 32px rgba(124,92,255,.12);
       position: relative;
-      padding: 10px 12px 10px 42px;
-      margin-bottom: 8px;
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 12px;
-      background: rgba(255,255,255,.035);
-      counter-increment: gs;
     }
-    .guideSteps li::before{
-      content: counter(gs);
-      position: absolute; left: 12px; top: 11px;
-      width: 20px; height: 20px; border-radius: 50%;
-      background: rgba(124,92,255,.40); color: #fff;
-      font-size: 11px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center;
+    .phoneWrap.attention{
+      animation: phonePulse 1.6s ease-in-out 0s 3;
     }
-    .guideSteps li small{ display: block; margin-top: 3px; font-size: 11px; color: var(--muted); line-height: 1.55; }
-    .guideNote{ font-size: 11px; color: var(--muted); line-height: 1.6; margin-top: 4px; }
-    .guideActions{ display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
-    /* ★ 月謝の対象月（今月分／来月分）の選択 2026-10-29 */
-    .monthPick{ display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-    .monthOpt{
-      appearance: none; -webkit-appearance: none;
-      width: 100%; text-align: left;
-      border-radius: 16px; padding: 14px 14px 13px;
-      border: 1px solid rgba(255,255,255,.16);
-      background: rgba(255,255,255,.05);
-      color: var(--text); cursor: pointer; touch-action: manipulation;
-      font-family: inherit;
+    @keyframes phonePulse{
+      0%,100%{ box-shadow: 0 10px 32px rgba(124,92,255,.12); border-color: rgba(124,92,255,.55); }
+      50%{ box-shadow: 0 14px 44px rgba(124,92,255,.40); border-color: rgba(124,92,255,.95); }
     }
-    .monthOpt.reco{ border-color: rgba(45,212,191,.75); background: rgba(45,212,191,.10); }
-    .monthOpt:disabled{ opacity: .5; cursor: default; }
-    .monthOptHead{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 16px; font-weight: 900; }
-    .monthOptBadge{ font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #0b0d12; }
-    .monthOptDesc{ margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: rgba(234,240,255,.88); }
-    .monthOptWarn{ margin-top: 6px; font-size: 12px; line-height: 1.55; color: #fbbf24; font-weight: 700; }
-    .monthPickPlan{ text-align: center; font-size: 13px; color: var(--muted); margin: -2px 0 10px; }
-    /* ★ 契約中の表示（月謝の重複防止）2026-12 */
-    .contractCard{ margin: 14px 0 6px; padding: 14px; border-radius: var(--r); border: 1px solid rgba(45,212,191,.45); background: linear-gradient(180deg, rgba(45,212,191,.10), rgba(124,92,255,.06)); }
-    .contractCard.warn{ border-color: rgba(245,158,11,.65); background: rgba(245,158,11,.08); }
-    .contractCard.paused{ border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.04); }
-    .contractPlan{ font-size: 17px; font-weight: 900; letter-spacing: .02em; }
-    .contractNote{ margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: rgba(234,240,255,.88); }
-    .contractNote.warn{ color: #fbbf24; font-weight: 700; }
-    .contractActions{ display: grid; gap: 8px; margin-top: 12px; }
-    .contractActions .btn{ width: 100%; min-height: 48px; font-size: 15px; font-weight: 900; }
-    .contractActions .btn.secondary{ min-height: 44px; font-size: 14px; }
-    .contractLink{ display: block; width: 100%; margin-top: 2px; padding: 8px 0 2px; background: none; border: 0; color: rgba(234,240,255,.78); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-    .guideBtn{
-      appearance: none; -webkit-appearance: none;
-      border: 0; border-radius: 14px;
-      padding: 13px 14px;
-      font-size: 14px; font-weight: 800;
-      cursor: pointer; touch-action: manipulation;
+    .phoneWrapHeader{
+      display:flex; align-items:center; gap:10px; margin-bottom: 4px;
+    }
+    .phoneWrapIcon{
+      width: 32px; height: 32px; border-radius: 10px;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
-      color: #0b0d12;
+      display: flex; align-items: center; justify-content: center;
+      flex: 0 0 auto;
+      box-shadow: 0 6px 18px rgba(124,92,255,.32);
     }
-    .guideBtn.ghost{ background: rgba(255,255,255,.07); color: var(--text); border: 1px solid rgba(255,255,255,.16); }
-    .guideBtn.text{ background: transparent; color: var(--muted); font-weight: 600; padding: 8px; }
-    .guideBtn:disabled{ opacity: .55; cursor: default; }
-    .inviteCodeBox{
-      margin: 6px 0 6px;
-      text-align: center;
-      font-size: 34px; font-weight: 900;
-      letter-spacing: .28em;
-      padding: 14px 8px 14px 18px;
-      border-radius: 16px;
-      border: 2px dashed rgba(45,212,191,.55);
-      background: rgba(45,212,191,.07);
-      color: #e6fffb;
-      font-variant-numeric: tabular-nums;
-      user-select: all; -webkit-user-select: all;
+    .phoneWrapIcon svg{ width: 18px; height: 18px; color: #0b0d12; }
+    .phoneWrapLabelGroup{
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      flex: 1; min-width: 0;
     }
-    .inviteExpire{ text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
-    .codeInput{
-      width: 100%;
-      text-align: center;
-      font-size: 26px; font-weight: 800;
-      letter-spacing: .3em;
-      padding: 14px 10px;
-      border-radius: 14px;
-      border: 2px solid rgba(124,92,255,.55);
-      background: rgba(255,255,255,.05);
+    .phoneWrap .phoneWrapLabel{
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
       color: var(--text);
-      outline: none;
-      -webkit-appearance: none;
+      letter-spacing: .2px;
     }
-    .codeInput:focus{ border-color: var(--accent); box-shadow: 0 0 0 4px rgba(124,92,255,.20); }
-    .codeInput::placeholder{ color: rgba(169,180,208,.45); letter-spacing: .2em; }
-    .guideErr{ display: none; margin-top: 8px; text-align: center; font-size: 12px; font-weight: 700; color: #ffd3dc; }
-    .guideErr.show{ display: block; }
-    .phoneLinkAlt{
-      display: block; width: 100%;
+    .phoneWrapBadge{
+      font-size: 10px; font-weight: 900;
+      padding: 3px 8px; border-radius: 999px;
+      background: linear-gradient(135deg, #ff4d6d, #ff7a8a);
+      color: #fff;
+      letter-spacing: .05em;
+      box-shadow: 0 4px 12px rgba(255,77,109,.35);
+    }
+    .phoneWrap .field{
+      background: rgba(255,255,255,.06);
+      border: 1.5px solid rgba(124,92,255,.45);
+      border-radius: 12px;
+      padding: 14px 14px;
       margin-top: 10px;
+    }
+    .phoneWrap .field:focus-within{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(124,92,255,.18);
+    }
+    .phoneWrap .field input{
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: .04em;
+    }
+    .phoneWrap .hint{
+      margin-top: 8px;
+      font-size: 12px;
+      color: rgba(234,240,255,.78);
+    }
+
+    /* ===== 電話番号入力モーダル ===== */
+    #phoneModal .modalCard{
+      max-width: 440px;
+      padding: 22px 20px 20px;
+    }
+    .phoneModalIcon{
+      width: 56px; height: 56px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 14px 36px rgba(124,92,255,.32);
+    }
+    .phoneModalIcon svg{ width: 28px; height: 28px; color: #0b0d12; }
+    .phoneModalTitle{
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+    .phoneModalText{
+      text-align: center;
+      font-size: 14px;
+      color: rgba(234,240,255,.92);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .phoneModalField{
+      background: rgba(255,255,255,.05);
+      border: 2px solid rgba(124,92,255,.55);
+      border-radius: 14px;
+      padding: 16px 14px;
+      margin-bottom: 8px;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .phoneModalField:focus-within{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 5px rgba(124,92,255,.20);
+    }
+    .phoneModalField.error{
+      border-color: var(--danger);
+      box-shadow: 0 0 0 5px rgba(255,77,109,.22);
+      animation: phoneShake .35s ease-in-out;
+    }
+    @keyframes phoneShake{
+      0%,100%{ transform: translateX(0); }
+      25%{ transform: translateX(-6px); }
+      75%{ transform: translateX(6px); }
+    }
+    .phoneModalField input{
+      width: 100%;
+      border: 0; outline: none; background: transparent;
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-align: center;
+    }
+    .phoneModalField input::placeholder{
+      color: rgba(169,180,208,.5);
+      font-weight: 400;
+      letter-spacing: .04em;
+    }
+    .phoneModalHint{
+      text-align: center;
+      font-size: 12px;
+      color: rgba(169,180,208,.85);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+    .phoneModalErrorText{
+      display: none;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd3dc;
+      margin: -4px 0 12px;
+    }
+    .phoneModalErrorText.show{ display: block; }
+    .phoneModalActions{
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+    }
+    .phoneModalCancel{
+      background: rgba(255,255,255,.06) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--line) !important;
+      font-weight: 700 !important;
+    }
+    .phoneModalOk{
+      /* 既存 .modalBtn のグラデーションを使用 */
+    }
+
+    /* ★ 電話番号がわからない場合の別ルート（お名前検索・家族の認証コード） */
+    .modalAltRow{
+      display: flex;
+      gap: 8px;
+      margin: -4px 0 14px;
+    }
+    .modalAltBtn{
+      flex: 1;
       appearance: none; -webkit-appearance: none;
       border: 1px dashed rgba(45,212,191,.40);
-      border-radius: 12px;
       background: rgba(45,212,191,.05);
       color: #9ff3e6;
-      font-size: 12px; font-weight: 700;
-      padding: 10px 12px;
-      cursor: pointer; touch-action: manipulation;
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+      touch-action: manipulation;
     }
-    .phoneLinkAlt:active{ opacity: .75; }
+    .modalAltBtn:active{ opacity: .75; }
+    #codeModal .modalCard{
+      max-width: 440px;
+      padding: 22px 20px 20px;
+    }
+
+    .btn{
+      width:100%; margin-top:14px; border:0; border-radius:16px; padding:14px;
+      font-size:16px; font-weight:900; color:#0b0d12; cursor:pointer;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 14px 40px rgba(124,92,255,.22);
+      transition: transform .08s ease, opacity .15s ease;
+    }
+    .btn:active{ transform: translateY(1px); }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+    .metaRow{ display:flex; gap:10px; align-items:center; justify-content:space-between; margin-top:12px; }
+    .mini{ font-size:12px; color:rgba(169,180,208,.78); max-width:70%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+    .miniLoad{
+      display:flex; align-items:center; gap:8px;
+      font-size:12px; color:rgba(169,180,208,.85);
+      margin: 10px 2px 0;
+    }
+    .miniSpin{
+      width:14px; height:14px; border-radius:50%;
+      border:2px solid rgba(255,255,255,.18);
+      border-top-color: rgba(255,255,255,.8);
+      animation: spin .85s linear infinite;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    .successView{ display:none; text-align:center; padding: 18px 18px 20px; }
+    .successView.show{ display:block; }
+    .check{
+      width:58px; height:58px; margin:4px auto 10px; border-radius:18px;
+      background: rgba(34,197,94,.14); border:1px solid rgba(34,197,94,.25);
+      display:flex; align-items:center; justify-content:center;
+      color:#b9ffd4; font-size:30px; font-weight:900;
+    }
+    .successView h3{ margin:6px 0 6px; font-size:18px; letter-spacing:.2px; font-weight:900; }
+    .successView p{ margin:0; color:rgba(169,180,208,.92); font-size:13px; line-height:1.55; }
+    .countdown{ margin-top:10px; font-size:12px; color:rgba(169,180,208,.85); }
+
+    .footer{ text-align:center; margin-top:12px; font-size:12px; color:rgba(169,180,208,.72); }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.wrap{
+  /* ★修正: fill-mode を both → backwards に。
+     both だとアニメ終了後も transform が残り、.wrap 内の position:fixed モーダルが
+     「画面」ではなく「.wrap」基準で中央寄せされ、上端が画面外に切れていた */
+  animation: pageIn .28s ease-out backwards;
+}
+@keyframes pageIn{
+  from{ opacity:0; transform: translateY(8px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+.classCard{
+  will-change: transform;
+}
+.classCard:active{
+  transform: translateY(1px) scale(.995);
+}
+
+.classCard.today .todayBadge{
+  animation: pulseSoft 1.8s ease-in-out infinite;
+  transform-origin: 30% 50%;
+}
+@keyframes pulseSoft{
+  0%,100%{ transform: translateZ(0) scale(1); filter: saturate(1); }
+  50%{ transform: translateZ(0) scale(1.04); filter: saturate(1.15); }
+}
+
+.classCard.selected{
+  animation: selectFade .16s ease-out;
+}
+@keyframes selectFade{
+  from{ opacity:.86; }
+  to{ opacity:1; }
+}
+
+.banner.show{
+  animation: bannerIn .18s ease-out both;
+}
+@keyframes bannerIn{
+  from{ opacity:0; transform: translateY(-6px); }
+  to{ opacity:1; transform: translateY(0); }
+}
+
+.successView.show .check{
+  animation: checkIn .22s ease-out both;
+}
+@keyframes checkIn{
+  from{ opacity:0; transform: scale(.92); }
+  to{ opacity:1; transform: scale(1); }
+}
+
+/* ===== selected を最優先で見せる（todayより勝たせる） ===== */
+.classCard.selected{
+  border-color: rgba(124,92,255,.78);
+  box-shadow: 0 16px 44px rgba(124,92,255,.18);
+  transform: translateY(-1px)scale(1.01);
+}
+.classCard.selected .dot{
+  background: linear-gradient(135deg, var(--accent), var(--accent2)) !important;
+  border-color: rgba(255,255,255,.35) !important;
+  box-shadow:
+    0 0 0 4px rgba(124,92,255,.18),
+    0 10px 26px rgba(124,92,255,.22);
+}
+.classCard.today.selected{
+  border-color: rgba(45,212,191,.78);
+  box-shadow: 0 18px 50px rgba(45,212,191,.14);
+}
+.classCard.today.selected .dot{
+  box-shadow:
+    0 0 0 4px rgba(45,212,191,.16),
+    0 10px 26px rgba(45,212,191,.20);
+}
+.classCard.done.selected{
+  transform: none;
+  box-shadow: none;
+}
+.classCard.done.selected .dot{
+  background: rgba(34,197,94,.20) !important;
+  border-color: rgba(34,197,94,.30) !important;
+  box-shadow: none;
+}
+
+/* ===== Dev Reset (開発用) ===== */
+.devReset{
+  margin: 10px auto 0;
+  display:block;
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid rgba(255,255,255,.14);
+  background: rgba(255,255,255,.03);
+  color: rgba(234,240,255,.88);
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.devReset:active{ transform: translateY(1px); }
+
+/* ===== modal (lightweight) ===== */
+.modal{
+  position: fixed;
+  inset: 0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding: 18px;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+}
+.modal.show{ display:flex; }
+
+.modalCard{
+  width: min(520px, 100%);
+  border-radius: 18px;
+  border:1px solid rgba(255,255,255,.12);
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+  box-shadow: 0 24px 80px rgba(0,0,0,.55);
+  padding: 16px;
+}
+.modalTitle{
+  font-size: 16px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+.modalText{
+  font-size: 13px;
+  color: rgba(234,240,255,.92);
+  line-height: 1.6;
+  margin-bottom: 12px;
+  white-space: pre-wrap;
+}
+.modalBtn{
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #0b0d12;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+}
+
+/* ★ クラス選択確認モーダル */
+.classConfirmTitle{
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  margin-bottom: 10px;
+}
+.classConfirmName{
+  font-size: 26px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.3;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+}
+.classConfirmMeta{
+  font-size: 13px;
+  color: rgba(234,240,255,.82);
+  text-align: center;
+  min-height: 18px;
+  margin-bottom: 2px;
+}
+.modalBtnNo{
+  background: rgba(255,255,255,.10) !important;
+  color: #eaf0ff !important;
+  border: 1px solid rgba(255,255,255,.20) !important;
+}
+/* ★ 確認モーダルだけ背景を不透明にして読みやすく（他モーダルには影響なし） */
+#classConfirmModal{
+  background: rgba(0,0,0,.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+#classConfirmModal .modalCard{
+  background: linear-gradient(180deg, #141821, #0d1016);
+  border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 24px 80px rgba(0,0,0,.7);
+}
+/* ★ 未払い検知モーダル：控えめな注意喚起カラー（アンバー系） */
+#payModal{
+  background: rgba(0,0,0,.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+#payModal .modalCard{
+  background: linear-gradient(180deg, #1c1812, #14110c);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 24px 80px rgba(0,0,0,.7);
+}
+#payModal.payWarn .modalCard{
+  border: 1px solid rgba(245,180,90,.45);
+  border-left: 4px solid #f5b45a;
+  background: linear-gradient(180deg, #241c11, #18120a);
+}
+#payModal.payWarn #payModalTitle{
+  color: #f5c373;
+}
+#payModal.payWarn #payModalTitle::before{
+  content: "⚠ ";
+}
+  
+    /* ★★ SoLローディングオーバーレイ */
+    .solOverlay{
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 20px;
+      background: rgba(6,7,10,0.82);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .solOverlay.active{ opacity: 1; pointer-events: all; }
+    .solOverlay-logo{
+      font-family: system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+      font-size: 38px; font-weight: 900; letter-spacing: .08em;
+      background: linear-gradient(135deg,#a78bfa 0%,#2dd4bf 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .solOverlay-spinner{ position:relative; width:52px; height:52px; }
+    .solOverlay-ring{
+      position:absolute; inset:0; border-radius:50%;
+      border:3px solid transparent;
+      animation: solSpin 1.2s cubic-bezier(0.4,0,0.2,1) infinite;
+    }
+    .solOverlay-ring:nth-child(1){ border-top-color:#7c5cff; animation-delay:0s; }
+    .solOverlay-ring:nth-child(2){ border-right-color:#2dd4bf; animation-delay:-0.4s; inset:6px; }
+    .solOverlay-ring:nth-child(3){ border-bottom-color:rgba(124,92,255,0.4); animation-delay:-0.8s; inset:12px; }
+    @keyframes solSpin{ to{ transform:rotate(360deg); } }
+    .solOverlay-label{
+      font-size:13px; color:rgba(255,255,255,0.55); letter-spacing:.1em;
+      animation: solPulse 1.6s ease-in-out infinite;
+      white-space: pre-line; text-align: center; line-height: 1.7; padding: 0 24px; /* ★修正K: 再試行メッセージを表示 */
+    }
+    @keyframes solPulse{ 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+    /* ★★ V3: クラス選択モーダル（境目の時間帯・クラス変更で使用） */
+    #classSelectModal{
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    #classSelectModal .modalCard{
+      background: linear-gradient(180deg, #141821, #0d1016);
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 24px 80px rgba(0,0,0,.7);
+      max-height: calc(100vh - 36px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .classSelectList{ display:grid; grid-template-columns:1fr; gap:10px; margin-top:14px; }
+    .classSelectList .classCard{
+      -webkit-appearance:none; appearance:none;
+      width:100%; text-align:left; color:var(--text); font-family:inherit;
+      padding:16px 14px; min-height:64px;
+      touch-action: manipulation;
+    }
+    .classSelectList .className{ font-size:18px; }
+    .classSelectList .classMeta{ font-size:13px; margin-top:4px; }
+    .phaseBadge{
+      font-size:11px; font-weight:900; padding:5px 8px; border-radius:999px;
+      line-height:1; white-space:nowrap;
+      color: rgba(234,240,255,.85);
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .phaseBadge.now{
+      color:#0b0d12; border-color: transparent;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+    }
+    .classSelectOther{
+      -webkit-appearance:none; appearance:none;
+      width:100%; margin-top:10px; padding:12px;
+      border:1px dashed rgba(255,255,255,.22); border-radius:14px;
+      background: rgba(255,255,255,.03); color: rgba(234,240,255,.82);
+      font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;
+      touch-action: manipulation;
+    }
+    .classSelectOther:active{ background: rgba(255,255,255,.08); }
+
+    /* ★★ V3: 完了画面の記録クラス表示・追加チェックイン／クラス変更ボタン */
+    .successView p{ white-space: pre-line; }
+    .successClass{
+      display:none; margin: 2px 0 8px;
+      font-size:22px; font-weight:900; line-height:1.3;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .successActions{ display:none; margin-top:6px; }
+    .successActions.show{ display:block; }
   </style>
 </head>
 
 <body>
 
-    <!-- ★★ ローディングオーバーレイ -->
-    <div id="solOverlay" class="solOverlay" aria-live="polite" aria-label="読み込み中">
+    <div id="solOverlay" class="solOverlay" aria-live="polite">
       <div class="solOverlay-logo">SoL</div>
       <div class="solOverlay-spinner">
         <div class="solOverlay-ring"></div>
         <div class="solOverlay-ring"></div>
         <div class="solOverlay-ring"></div>
       </div>
-      <div class="solOverlay-label">読み込み中</div>
+      <div class="solOverlay-label" id="solOverlayLabel">読み込み中</div>
     </div>
 
   <div class="wrap">
-    <header>
-      <div class="brand">
-        <h1>SoL Pay</h1>
-        <div class="sub">月謝の購入 / プラン変更/その他決済</div>
-      </div>
-
-      <div id="statePill" class="pill">
-        <span id="stateDot" class="dot warn"></span>
-        <span id="stateText">起動中…</span>
-      </div>
-    </header>
-
-    <section class="hero">
-      <div class="row">
-        <div>
-          <p class="title" id="hello">LINE連携を確認しています</p>
-          <p class="desc" id="desc">
-            画面の案内に沿って進めてください。
-          </p>
-        </div>
-
-        <!-- ★ 対象会員情報：横並びカード -->
-        <div class="kv">
-          <div class="label">対象</div>
-          <div class="value" id="targetName">未選択</div>
-          <div class="kv-divider" id="memberChipDivider" style="display:none;"></div>
-          <div class="chip" id="memberChip" style="display:none;">
-            <span style="color:var(--muted);font-size:10px;">ID</span>
-            <b id="memberIdShort"></b>
-          </div>
-          <div class="kv-divider" id="memberNameDivider" style="display:none;"></div>
-          <div class="memberNameInline" id="memberNameBadge" style="display:none;">
-            <span style="font-size:13px;">👤</span>
-            <span id="memberNameText" style="font-size:13px;font-weight:700;"></span>
-          </div>
+    <div class="brand">
+      <div class="brandLeft">
+        <div class="logo"><img src="./logo.png" alt="SoL logo" /></div>
+        <div class="brandText">
+          <p class="title">Lesson Check-in</p>
+          <p class="subtitle">SoL Dance Community</p>
         </div>
       </div>
-    </section>
-
-    <!-- ★ member選択（member_id無しの時だけ表示） -->
-    <div id="memberPicker" class="picker" style="display:none;">
-      <div class="ph">
-        <div class="pt">会員を選択</div>
-        <div class="pd">同じLINEで複数の会員が登録されています。決済する会員を選んでください。</div>
-      </div>
-      <div class="list" id="memberList"></div>
-    </div>
-    <!-- 初回紐付け（電話番号入力） -->
-    <div id="phoneLinkArea" class="phoneLinkBox" style="display:none;">
-      <div class="phoneLinkLead">
-        初回のみ、<b>会員登録時の電話番号</b>（ハイフンなし）で会員を検索します。<br>
-        お子さまの会員は、保護者様の番号で登録されている場合があります。
-      </div>
-
-      <div class="phoneLinkRow">
-        <input id="linkPhoneInput"
-          class="phoneLinkInput"
-          type="tel"
-          inputmode="numeric"
-          placeholder="08012345678" />
-
-        <button id="linkPhoneBtn"
-          class="phoneLinkBtn"
-          type="button"
-          onclick="linkByPhoneStart()">
-          会員検索
-        </button>
-      </div>
-
-      <!-- ★ 認証コードで照合（電話番号で照合できなかった後にだけ表示） -->
-      <button class="phoneLinkAlt" id="phoneLinkAlt" type="button" onclick="openRedeemCode_()" style="display:none;">
-        🔑 電話番号で照合できない場合は「認証コード」で照合
-      </button>
+      <div class="pill">Check-in</div>
     </div>
 
-
-    <!-- ★ 別の会員 / 決済履歴 ボタン（横並び） -->
-    <div id="memberActionArea" style="display:none; margin-top:10px; margin-bottom:14px; display:none; flex-direction:row; justify-content:center; gap:10px; flex-wrap:wrap;">
-      <button class="switchMemberBtn" id="switchMemberArea" onclick="switchToOtherMember()">
-        別の会員として支払う
-      </button>
-      <button class="historyBtn" id="historyBtnArea" onclick="openPaymentHistory()">
-        🧾 決済履歴を確認する
-      </button>
-      <button class="historyBtn" id="familyAddBtn" onclick="openFamilyInvite_()">
-        👨‍👩‍👧 家族のスマホを追加
-      </button>
-    </div>
-
-    <!-- ★ 案内ポップアップ（共通） -->
-    <div id="guideModal" class="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
-      <div class="guideCard">
-        <div class="guideIcon" id="guideIcon">📱</div>
-        <div class="guideTitle" id="guideTitle"></div>
-        <div class="guideBody" id="guideBody"></div>
-        <div class="guideActions" id="guideActions"></div>
-      </div>
-    </div>
-
-    <!-- ★ 決済履歴モーダル -->
-    <div id="historyModal" class="historyModal" style="display:none;" onclick="onHistoryModalBgClick(event)">
-      <div class="historySheet" onclick="event.stopPropagation()">
-        <div class="historyHeader">
-          <h2>決済履歴</h2>
-          <button class="historyClose" onclick="closePaymentHistory()">✕</button>
-        </div>
-        <div class="historyBody" id="historyBody">
-          <div class="historyLoading">読み込み中…</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ★ 契約中の表示（月謝の重複防止 2026-12）：月謝を契約中の人だけに出る -->
-    <div id="contractCard" class="contractCard" style="display:none;" aria-live="polite"></div>
-
-    <div class="sectionTitle">プランを選択</div>
-
-    <!-- ★タブ切り替え -->
-    <div class="planTabs">
-      <button class="planTab active" id="tabCard" onclick="switchPlanTab('card')">
-        <span class="planTabIcon">💳</span>カード・Apple Pay
-      </button>
-      <button class="planTab" id="tabManual" onclick="switchPlanTab('manual')">
-        <span class="planTabIcon">🏪</span>コンビニ・PayPay
-      </button>
-      <button class="planTab" id="tabUpgrade" onclick="switchPlanTab('upgrade')">
-        <span class="planTabIcon">⬆️</span>当月アップグレード
-      </button>
-    </div>
-
-    <!-- タブ1：通常月謝（サブスク） -->
-    <div id="planPanelCard" class="planPanel">
-      <div class="grid" id="plans">
-        <!-- 月4 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月4回受講プラン</h3>
-              <div class="meta">月4回まで（追加受講は現地精算）</div>
-            </div>
-            <div class="price">
-              <div class="yen">¥6,000</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
-          </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip">週1回通いたい方</span>
-              <span class="chip">まずはゆっくりペースで</span>
-            </div>
-            <button class="btn" data-plan="month4" onclick="startPay('month4')">
-              <span>このプラン</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 月8 -->
-        <div class="plan recommended">
-          <div class="top">
-            <div>
-              <h3>月8回受講プラン</h3>
-              <div class="meta">月8回まで(おすすめ)</div>
-            </div>
-            <div class="badgeReco">お得！</div>
-            <div class="price">
-              <div class="yen">¥9,900</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
-          </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip">ダンスライフ</span>
-              <span class="chip">ダンス楽しみたい人向け</span>
-            </div>
-            <button class="btn" data-plan="month8" onclick="startPay('month8')">
-              <span>このプラン</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 月12 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月12プラン</h3>
-              <div class="meta">月12回まで（ガッツリ）</div>
-            </div>
-            <div class="price">
-              <div class="yen">¥15,000</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
-          </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip">週3目安</span>
-              <span class="chip">本格的に頑張る人向け</span>
-            </div>
-            <button class="btn" data-plan="month12" onclick="startPay('month12')">
-              <span>このプラン</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 通い放題 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>通い放題</h3>
-              <div class="meta">回数制限なし</div>
-            </div>
-            <div class="price">
-              <div class="yen">¥19,800</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
-          </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip">最短で上達</span>
-              <span class="chip">本気勢</span>
-            </div>
-            <button class="btn" data-plan="unlimited" onclick="startPay('unlimited')">
-              <span>このプラン</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- タブ2：手動月謝（コンビニ・PayPay） -->
-    <div id="planPanelManual" class="planPanel" style="display:none;">
-      <div class="manualNote">
-        <span class="manualNoteIcon">⚠️</span>
-        <div>
-          <div class="manualNoteTitle">クレジットカードをお持ちでない方向け</div>
-          <div class="manualNoteDesc">
-            <strong>こちらは1か月分ずつの都度払い</strong>です（お支払いのときに「今月分」か「来月分」を選べます）。毎月手動でのお支払いが必要になります。可能であればカード・Apple Payタブからのお申し込みを推奨しています。<br><br>
-          
-            <strong>単発決済で月謝をお支払いいただく方へ</strong><br>
-            クレジットカードの月額決済が利用できない方は、単発決済にて月謝をお支払いいただけます。<br>
-            ただし、管理上は通常の月額会員と同じ扱いとなるため、以下の点にご注意ください。<br><br>
-          
-            ・翌月分をプラン変更／停止したい場合は、<strong>前月末日18:00までに公式LINEへご連絡</strong>をお願いいたします。<br>
-            ・期限までにご連絡がない場合は、<strong>次月も継続として料金が発生</strong>します。<br>
-            ・<strong>未払いの場合は月謝会員としてレッスンを受講できません。</strong><br>
-            ・そのまま受講される場合は、<strong>都度払い料金でのお支払い</strong>となります。<br>
-            ・<strong>現地での月謝精算には対応しておりません。</strong><br>
-            ・これは会員管理・決済確認をシステムで行っているためであり、個別の例外対応ができない仕組みとなっております。<br>
-            ・なお、決済の種類によって<strong>手数料が発生した場合はご本人様負担</strong>となります。
-          </div>
-        </div>
+    <div class="card">
+      <div class="cardHeader">
+        <h2>チェックイン</h2>
+        <p>QRを読み込むと時間からクラスを自動判別してチェックインします。<br>初回のみ電話番号（ハイフンなし）で会員連携します。</p>
       </div>
 
-      <div class="grid">
-        <!-- 月4（手動） -->
-        <div class="plan planManual">
-          <div class="top">
-            <div>
-              <h3>月4回プラン</h3>
-              <div class="meta">月4回まで・選んだ月のみ有効</div>
-            </div>
-            <div class="price">
-              <div class="yen">¥6,000</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
+      <div class="content">
+        <div id="externalHint" class="hintBanner">
+          外部ブラウザから開かれています。LINEアプリ内で開くとスムーズにチェックインできます。
+        </div>
+
+        <div id="banner" class="banner"></div>
+
+        <div id="miniLoading" class="miniLoad" style="display:none;">
+          <div class="miniSpin"></div>
+          <div id="miniLoadingText">同期中…</div>
+        </div>
+
+        <div id="formBox" style="display:none;">
+
+          <!-- ★ 対象会員表示 -->
+          <div id="memberTargetRow" class="memberTarget" style="display:none;">
+            <div class="memberTargetLabel">対象</div>
+            <div id="memberTargetName" class="memberTargetName">—</div>
+            <div id="memberTargetId" class="memberTargetId" style="display:none;"></div>
+            <button id="switchMemberBtn" class="switchMemberBtn" onclick="startNextMemberFlow_()" style="display:none;">別の会員としてチェックイン</button>
           </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip chipManual">コンビニ払い</span>
-              <span class="chip chipManual">PayPay</span>
+
+          <div class="sectionTag">
+            <div class="left" id="todayLabel">本日のクラス（自動判別）</div>
+            <div class="right" id="todayJst"></div>
+          </div>
+
+          <!-- ★ 自動判別されたクラスの表示（旧クラス選択グリッドの置き換え） -->
+          <div id="autoClassCard" class="autoClassCard" style="display:none;">
+            <div class="autoClassLabel">判別されたクラス</div>
+            <div id="autoClassName" class="autoClassName">判別中…</div>
+            <div id="autoClassMeta" class="autoClassMeta"></div>
+          </div>
+
+          <div id="phoneWrap" class="phoneWrap" style="display:none; margin-top: 14px;">
+            <div class="phoneWrapHeader">
+              <div class="phoneWrapIcon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                </svg>
+              </div>
+              <div class="phoneWrapLabelGroup">
+                <label id="phoneLabel" class="phoneWrapLabel" for="phoneInput">電話番号（ハイフンなし）</label>
+                <span class="phoneWrapBadge" id="phoneWrapBadge">初回必須</span>
+              </div>
             </div>
-            <button class="btn btnManual" data-plan="month4_manual" onclick="startPay('month4_manual')">
-              <span>このプランで支払う</span>
+            <div class="field">
+              <input id="phoneInput" type="tel" inputmode="numeric" placeholder="090xxxxxxxx"
+                     autocomplete="off" autocorrect="off" autocapitalize="off" />
+            </div>
+            <div class="hint">会員登録時の「緊急連絡先」と一致する番号を入力してください。</div>
+            <!-- ★ 電話番号NG時のお名前検索ボタン -->
+            <button id="nameSearchBtn" class="lookupMemberBtn" onclick="openNameModal()" style="display:none;">
+              お名前で会員を検索する
             </button>
           </div>
-        </div>
 
-        <!-- 月8（手動） -->
-        <div class="plan planManual">
-          <div class="top">
-            <div>
-              <h3>月8回プラン</h3>
-              <div class="meta">月8回まで・選んだ月のみ有効</div>
-            </div>
-            <div class="price">
-              <div class="yen">¥9,900</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
-          </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip chipManual">コンビニ払い</span>
-              <span class="chip chipManual">PayPay</span>
-            </div>
-            <button class="btn btnManual" data-plan="month8_manual" onclick="startPay('month8_manual')">
-              <span>このプランで支払う</span>
-            </button>
+          <!-- ★ 自動フロー停止時の手動リトライ用（通常は非表示） -->
+          <button id="checkinBtn" class="btn" onclick="retryCheckin()" style="display:none;">もう一度チェックインする</button>
+
+          <div class="metaRow">
+            <div class="mini" id="subInfo"></div>
+            <div class="mini" id="netInfo"></div>
           </div>
         </div>
 
-        <!-- 月12（手動） -->
-        <div class="plan planManual">
-          <div class="top">
-            <div>
-              <h3>月12回プラン</h3>
-              <div class="meta">月12回まで・選んだ月のみ有効</div>
-            </div>
-            <div class="price">
-              <div class="yen">¥15,000</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
+        <!-- Unpaid / Pending modal -->
+        <div id="payModal" class="modal">
+          <div class="modalCard">
+            <div class="modalTitle" id="payModalTitle">お支払いの確認</div>
+            <div class="modalText" id="payModalText"></div>
+            <button class="modalBtn" id="payModalOk">OK</button>
           </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip chipManual">コンビニ払い</span>
-              <span class="chip chipManual">PayPay</span>
+        </div>
+        <!-- Link confirm/select modal -->
+        <div id="linkModal" class="modal">
+          <div class="modalCard">
+            <div class="modalTitle" id="linkModalTitle">会員確認</div>
+            <div class="modalText" id="linkModalText"></div>
+        
+            <div id="linkModalList" style="display:none; margin-top:10px;"></div>
+        
+            <div style="display:flex; gap:10px; margin-top:14px;">
+              <button class="modalBtn" id="linkModalCancel">戻る</button>
+              <button class="modalBtn" id="linkModalOk">OK</button>
             </div>
-            <button class="btn btnManual" data-plan="month12_manual" onclick="startPay('month12_manual')">
-              <span>このプランで支払う</span>
-            </button>
           </div>
         </div>
 
-        <!-- 通い放題（手動） -->
-        <div class="plan planManual">
-          <div class="top">
-            <div>
-              <h3>通い放題</h3>
-              <div class="meta">回数制限なし・選んだ月のみ有効</div>
+        <!-- ★ 確認モーダル（クラス未判別時のチェックイン確認に使用） -->
+        <div id="classConfirmModal" class="modal">
+          <div class="modalCard">
+            <div class="classConfirmTitle" id="classConfirmTitle">確認</div>
+            <div id="classConfirmName" class="classConfirmName"></div>
+            <div id="classConfirmMeta" class="classConfirmMeta"></div>
+            <div style="display:flex; gap:10px; margin-top:16px;">
+              <button class="modalBtn modalBtnNo" id="classConfirmNo" type="button">いいえ</button>
+              <button class="modalBtn" id="classConfirmYes" type="button">はい</button>
             </div>
-            <div class="price">
-              <div class="yen">¥19,800</div>
-              <div class="per">/ 月（税別）</div>
-            </div>
-          </div>
-          <div class="bottom">
-            <div class="tags">
-              <span class="chip chipManual">コンビニ払い</span>
-              <span class="chip chipManual">PayPay</span>
-            </div>
-            <button class="btn btnManual" data-plan="unlimited_manual" onclick="startPay('unlimited_manual')">
-              <span>このプランで支払う</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- タブ3：当月アップグレード差額 -->
-    <div id="planPanelUpgrade" class="planPanel" style="display:none;">
-      <div class="manualNote">
-        <span class="manualNoteIcon">ℹ️</span>
-        <div>
-          <div class="manualNoteTitle">当月のみ有効なアップグレード差額決済です</div>
-          <div class="manualNoteDesc">
-            現在のプランの差額をお支払いいただくことで、<strong>今月中に限り上位プラン相当</strong>での受講が可能になります。<br>
-            翌月以降も継続して上位プランにしたい場合は、「プラン変更」ボタンから会員ポータルで変更してください（次回請求サイクルから反映）。
-          </div>
-        </div>
-      </div>
-
-      <div class="grid">
-        <!-- 月4→月8 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月4回 → 月8回</h3>
-              <div class="meta">当月アップグレード差額</div>
-            </div>
-            <div class="price">¥3,900<span class="per">（税抜）</span></div>
-          </div>
-          <div class="bottom">
-            <button class="btn" data-plan="upgrade_4_to_8" onclick="startPay('upgrade_4_to_8')">
-              <span>差額を支払う</span>
-            </button>
           </div>
         </div>
 
-        <!-- 月4→月12 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月4回 → 月12回</h3>
-              <div class="meta">当月アップグレード差額</div>
+        <!-- ★★ V3: クラス選択モーダル（境目の時間帯の選択・クラス変更で使用） -->
+        <div id="classSelectModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="classSelectTitle">
+          <div class="modalCard">
+            <div class="classConfirmTitle" id="classSelectTitle">受講するクラスを選択</div>
+            <div class="classConfirmMeta" id="classSelectText"></div>
+            <div id="classSelectList" class="classSelectList"></div>
+            <button class="classSelectOther" id="classSelectOther" type="button">この中にない（代講・振替など）</button>
+            <div style="display:flex; gap:10px; margin-top:12px;">
+              <button class="modalBtn modalBtnNo" id="classSelectCancel" type="button">やめる</button>
             </div>
-            <div class="price">¥9,000<span class="per">（税抜）</span></div>
-          </div>
-          <div class="bottom">
-            <button class="btn" data-plan="upgrade_4_to_12" onclick="startPay('upgrade_4_to_12')">
-              <span>差額を支払う</span>
-            </button>
           </div>
         </div>
 
-        <!-- 月4→受け放題 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月4回 → 受け放題</h3>
-              <div class="meta">当月アップグレード差額</div>
+        <!-- ★ お名前検索モーダル（電話番号で会員が見つからない場合の救済） -->
+        <div id="nameModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+          <div class="modalCard">
+            <div class="phoneModalTitle" id="nameModalTitle">お名前で会員を検索</div>
+            <div class="phoneModalText" id="nameModalText">
+              会員登録時のお名前を入力してください。<br>（姓のみ・名のみでも検索できます）
             </div>
-            <div class="price">¥13,800<span class="per">（税抜）</span></div>
-          </div>
-          <div class="bottom">
-            <button class="btn" data-plan="upgrade_4_to_unlimited" onclick="startPay('upgrade_4_to_unlimited')">
-              <span>差額を支払う</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 月8→月12 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月8回 → 月12回</h3>
-              <div class="meta">当月アップグレード差額</div>
+            <div class="phoneModalField" id="nameModalField">
+              <input id="nameModalInput" type="text"
+                     placeholder="例）佐藤 / さとう / Sato"
+                     autocomplete="off" autocorrect="off" autocapitalize="off" />
             </div>
-            <div class="price">¥5,100<span class="per">（税抜）</span></div>
-          </div>
-          <div class="bottom">
-            <button class="btn" data-plan="upgrade_8_to_12" onclick="startPay('upgrade_8_to_12')">
-              <span>差額を支払う</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 月8→受け放題 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月8回 → 受け放題</h3>
-              <div class="meta">当月アップグレード差額</div>
+            <div class="phoneModalErrorText" id="nameModalErrorText"></div>
+            <div class="phoneModalHint">2文字以上で入力してください。</div>
+            <div class="modalAltRow">
+              <button class="modalAltBtn" id="nameAltCode" type="button">🔑 認証コードで照合する</button>
             </div>
-            <div class="price">¥9,900<span class="per">（税抜）</span></div>
-          </div>
-          <div class="bottom">
-            <button class="btn" data-plan="upgrade_8_to_unlimited" onclick="startPay('upgrade_8_to_unlimited')">
-              <span>差額を支払う</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 月12→受け放題 -->
-        <div class="plan">
-          <div class="top">
-            <div>
-              <h3>月12回 → 受け放題</h3>
-              <div class="meta">当月アップグレード差額</div>
+            <div class="phoneModalActions">
+              <button class="modalBtn phoneModalCancel" id="nameModalCancel" type="button">戻る</button>
+              <button class="modalBtn phoneModalOk" id="nameModalOk" type="button">この名前で検索する</button>
             </div>
-            <div class="price">¥4,800<span class="per">（税抜）</span></div>
-          </div>
-          <div class="bottom">
-            <button class="btn" data-plan="upgrade_12_to_unlimited" onclick="startPay('upgrade_12_to_unlimited')">
-              <span>差額を支払う</span>
-            </button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="actionCard">
-      <div class="actionCardHead">
-        <div class="ttl">プラン変更の方はこちら</div>
-        <div class="sub">
-          翌月のプラン変更はこちらから行います。<br>新規申込とは入口を分けています。
+        <!-- ★ 電話番号入力モーダル（need_phone・FORCE_PHONE未入力時に開く） -->
+        <div id="phoneModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="phoneModalTitle">
+          <div class="modalCard">
+            <div class="phoneModalIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+              </svg>
+            </div>
+            <div class="phoneModalTitle" id="phoneModalTitle">初回登録：電話番号</div>
+            <div class="phoneModalText" id="phoneModalText">
+              初めてのチェックインです。<br>
+              会員登録時の電話番号（ハイフンなし）を入力してください。
+            </div>
+            <div class="phoneModalField" id="phoneModalField">
+              <input id="phoneModalInput" type="tel" inputmode="numeric"
+                     placeholder="090xxxxxxxx"
+                     autocomplete="off" autocorrect="off" autocapitalize="off" />
+            </div>
+            <div class="phoneModalErrorText" id="phoneModalErrorText"></div>
+            <div class="phoneModalHint">会員登録時の「緊急連絡先」の番号です。<br>お子さまの会員は、保護者様の番号の場合があります。</div>
+            <!-- ★ 番号がわからない・一致しない場合の別ルート -->
+            <div class="modalAltRow" id="phoneAltRow" style="display:none;">
+              <button class="modalAltBtn" id="phoneAltName" type="button">お名前で<br>検索する</button>
+              <button class="modalAltBtn" id="phoneAltCode" type="button">🔑 認証コードで<br>照合する</button>
+            </div>
+            <div class="phoneModalActions">
+              <button class="modalBtn phoneModalCancel" id="phoneModalCancel" type="button">キャンセル</button>
+              <button class="modalBtn phoneModalOk" id="phoneModalOk" type="button">この番号で確認する</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="actionCardBody">
-        <button id="btnPortal" class="btn secondary portalBtn" type="button">
-          プラン変更（契約中の方）
-        </button>
 
-        <div class="subActionRow">
-          <button class="btn ghost" id="refreshBtn" onclick="location.reload()" type="button">
-            再読み込み
+        <!-- ★ 認証コード入力モーダル（照合済みのご家族のSoL Payに表示された6桁を打ち込む） -->
+        <div id="codeModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="codeModalTitle">
+          <div class="modalCard">
+            <div class="phoneModalIcon" aria-hidden="true" style="font-size:26px;">🔑</div>
+            <div class="phoneModalTitle" id="codeModalTitle">認証コードで照合</div>
+            <div class="phoneModalText">
+              ご家族のスマホに表示された<b>6桁の認証コード</b>を入力してください。
+            </div>
+            <div class="phoneModalField" id="codeModalField">
+              <input id="codeModalInput" type="tel" inputmode="numeric" maxlength="6"
+                     placeholder="000000"
+                     autocomplete="one-time-code" autocorrect="off" autocapitalize="off" />
+            </div>
+            <div class="phoneModalErrorText" id="codeModalErrorText"></div>
+            <div class="phoneModalHint">
+              認証コードは、照合済みのご家族のスマホで<br>SoL Pay →「家族のスマホを追加」から表示できます（30分間有効）。
+            </div>
+            <div class="phoneModalActions">
+              <button class="modalBtn phoneModalCancel" id="codeModalCancel" type="button">戻る</button>
+              <button class="modalBtn phoneModalOk" id="codeModalOk" type="button">このコードで照合する</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="successView" class="successView">
+          <div class="check">✓</div>
+          <h3 id="successTitle">チェックイン完了</h3>
+          <!-- ★★ V3: 記録されたクラス名 -->
+          <div id="successClass" class="successClass"></div>
+          <p id="successMsg">スタンプを付与します…</p>
+          <div class="countdown" id="countdown"></div>
+          <!-- ★★ V3: 追加チェックイン（2回目スキャン）・クラス変更のボタン置き場 -->
+          <div id="successActions" class="successActions"></div>
+          <!-- ★ 兄弟・親子など同一LINEで複数会員をチェックインする場合 -->
+          <button id="nextMemberBtn" class="nextMemberBtn" style="display:none;" type="button">
+            続けて別の会員をチェックイン
           </button>
         </div>
       </div>
     </div>
 
-    <div class="sectionTitle" style="margin-top:20px;">その他</div>
-    <div class="grid" id="oneTimeItems"></div>
-
-    <div class="foot">
-      ・このページは<strong>新規月謝申込</strong>用です。<br/>
-      ・member_id が未指定の場合は、この画面で会員を選択してから決済へ進みます。<br/>
-      ・画面が止まった場合は「再読み込み」をお試しください。
+    <div class="footer">
+      © SoL Dance Community
+      <!-- 開発用：長押しで表示 -->
+      <button id="devResetBtn" class="devReset" style="display:none;" type="button">
+        今日の「済」をリセット（開発用）
+      </button>
     </div>
-  </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast">
-    <div class="trow">
-      <span class="dot bad" id="toastDot"></span>
-      <div class="tmsg" id="toastMsg">エラー</div>
-      <button class="tbtn" onclick="hideToast()">閉じる</button>
-    </div>
   </div>
 
 <script>
-/** ==========================
- *  設定
- *  ========================== */
-const LIFF_ID  = "2008938862-CTbDrlz3";
-const GAS_EXEC = "https://script.google.com/macros/s/AKfycby5I_79Y4b44ldbpM5tUBHtTF1hIOx9e0q1LMnA7K_bPzZ-VeYuDWkLo1nh4eQ82cNs/exec";
-const API_TOKEN_PAY = "sol_pay_2026_144025036146"; // pay系API用（create_checkout / members_by_line_user_id など）
-// ★ 休会・退会の申請フォーム（Googleフォームの回答用URL）。空のときは「公式LINEへ」の案内だけ出す
-const LEAVE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfkAJjnBG9F2q7WBgU_s5GPkt-oosEMAf-ijoWZ9BzFc4OUcQ/viewform";
 
-let lineUserId = "";
-let displayName = "";
-let memberId = ""; // ★兄弟ケースのキー（URLから受ける）
-let booted = false;
-let paying = false;
-let gLinkPhone = "";       // 兄弟ケース：電話番号照合で入力した電話番号を保持
-let gLinkCandidates = [];  // 兄弟ケース：need_member_select の候補(rowIndex付き)を保持
-
-/** ==========================
- *  UI helpers
- *  ========================== */
-function setPill(state, text){
-  const dot = document.getElementById("stateDot");
-  const t = document.getElementById("stateText");
-  dot.classList.remove("ok","warn","bad");
-  dot.classList.add(state);
-  t.textContent = text;
-}
-
-function setButtonsEnabled(enabled){
-  document.querySelectorAll(".btn[data-plan]").forEach(b => b.disabled = !enabled);
-}
-
-function showToast(msg, kind="bad"){
-  const toast = document.getElementById("toast");
-  const dot = document.getElementById("toastDot");
-  const tmsg = document.getElementById("toastMsg");
-  dot.classList.remove("ok","warn","bad");
-  dot.classList.add(kind);
-  tmsg.textContent = msg;
-  toast.style.display = "block";
-}
-
-function hideToast(){
-  document.getElementById("toast").style.display = "none";
-}
-
-function yyyymmNow(){
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth()+1).padStart(2,"0");
-  return `${y}${m}`;
-}
-
-function shortId(id){
-  if(!id) return "";
-  return id.slice(0,6) + "…" + id.slice(-4);
-}
-function getParam_(key){
-  const u = new URL(location.href);
-  return u.searchParams.get(key) || '';
-}
-
-/** ==========================
- *   helper
- *  ========================== */
-function jsonp(url){
-  return new Promise((resolve,reject)=>{
-    const cb = "cb_" + Math.random().toString(36).slice(2);
-    const s = document.createElement("script");
-    const timer = setTimeout(()=>{ cleanup(); reject(new Error("jsonp timeout")); }, 20000);
-
-    function cleanup(){
-      clearTimeout(timer);
-      try{ delete window[cb]; }catch(_){}
-      s.remove();
-    }
-
-    window[cb] = (data)=>{ cleanup(); resolve(data); };
-    s.src = url + (url.includes("?") ? "&" : "?") + "callback=" + cb;
-    s.onerror = ()=>{ cleanup(); reject(new Error("jsonp error")); };
-    document.body.appendChild(s);
-  });
-}
-
-// === 追加：今開いているURLからGAS /execベースURLを作る ===
-function getGasExecBaseUrl_(){
-  const u = new URL(location.href);
-
-  // 期待： https://script.google.com/macros/s/XXXX/exec?view=pay...
-  // pathname が /macros/s/XXXX/exec になっていればOK
-  const base = u.origin + u.pathname;
-
-  // 念のためチェック（script.google.com 以外ならここで止める）
-  if (!u.hostname.includes('script.google.com') || !u.pathname.endsWith('/exec')) {
-    return '';
+  function showOverlay(){ var e=document.getElementById('solOverlay'); if(e) e.classList.add('active'); }
+  function hideOverlay(){
+    var e=document.getElementById('solOverlay'); if(e) e.classList.remove('active');
+    setOverlayLabel_("");   // ★修正K: 次回表示用に「読み込み中」へ戻す
   }
-  return base;
-}
-
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-// === 追加：API URL 組み立て（create_portal 等に使う） ===
-function buildApiUrl_(params){
-  params = params || {};
-
-  // GAS WebApp のベースURLを決める
-  // 既存の変数がある場合はそれを優先（なければ location.href から /exec を作る）
-  const base =
-    (typeof ACTION_URL !== 'undefined' && ACTION_URL) ? ACTION_URL :
-    (typeof actionUrl  !== 'undefined' && actionUrl)  ? actionUrl  :
-    (typeof GAS_URL    !== 'undefined' && GAS_URL)    ? GAS_URL    :
-    (() => {
-      // 現在のURLが /exec で動いている想定
-      const u = new URL(location.href);
-      u.search = '';
-      u.hash = '';
-      return u.toString();
-    })();
-
-  const u = new URL(base);
-
-  Object.keys(params).forEach(k => {
-    const v = params[k];
-    if (v === undefined || v === null || v === '') return;
-    u.searchParams.set(k, String(v));
-  });
-
-  return u.toString();
-}
-
-
-/** ==========================
- *  member_id をURLに付与して再読込（履歴を汚さない）
- *  ========================== */
-function replaceUrlWithMemberId_(mid){
-  const u = new URL(location.href);
-  u.searchParams.set("member_id", mid);
-  // ★ 認証コード・登録誘導用のパラメータは確定後に残さない
-  u.searchParams.delete("invite_code");
-  u.searchParams.delete("link");
-  location.replace(u.toString());
-}
-
-/** ==========================
- *  members_by_line_user_id を叩く
- *  ========================== */
-async function fetchMembersByLineUserId_(userId){
-  const url = new URL(GAS_EXEC);
-  url.searchParams.set("api", "members_by_line_user_id");
-  url.searchParams.set("token", API_TOKEN_PAY);
-  url.searchParams.set("userId", userId);
-
-  const res = await jsonp(url.toString());
-
-  // ★ここが重要：失敗時に res を丸ごと表示
-  if (!res || res.status !== "success") {
-    showToast("会員情報の取得に失敗しました。再読み込みしてください。", "bad");
-    throw new Error(res && res.message ? res.message : "members_by_line_user_id failed");
+  // ★修正K: ローディング幕の文言を更新（従来は幕の裏の miniLoading にしか出ず、再試行中も「読み込み中」のままだった）
+  function setOverlayLabel_(text){
+    var l=document.getElementById('solOverlayLabel');
+    if(l) l.textContent = text || "読み込み中";
   }
-  return Array.isArray(res.members) ? res.members : [];
-}
+ 
 
-async function resolveByPhone_(userId, phone){
-  const url = new URL(GAS_EXEC);
-  url.searchParams.set("api", "resolve_member");
-  url.searchParams.set("token", API_TOKEN_PAY);   // EITHER許可なのでPAYでも通る
-  url.searchParams.set("userId", userId);
-  url.searchParams.set("phone", phone);
-  // rowIndex は不要なら省略でOK
-  const res = await jsonp(url.toString());
-  return res;
-}
+/**
+ * =====================================================
+ * DEBUG RESET SWITCH
+ * - ?reset=1  : storage全消し → force_phone=1 を付与してリロード
+ * - ?force_phone=1 : 電話番号入力UIを強制表示し、未入力送信を禁止
+ * =====================================================
+ */
+(function () {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('reset') === '1') {
+      console.warn('[DEBUG] reset=1 detected. Clearing storage and enabling force_phone...');
 
-window.linkByPhoneStart = async function(){
-  const inp = document.getElementById("linkPhoneInput");
-  // ★ 全角数字・ハイフン・空白を吸収して数字だけにする
-  // ★ GAS側 normalizePhone_ と同じ補正（全角・ハイフン・+81・先頭0落ち）
-  const phone = normalizeJpPhone_(inp ? inp.value : "");
-  if (!phone) {
-    showToast("電話番号を入力してください（ハイフンなし）", "warn");
-    return;
-  }
-  if (phone.length < 10 || phone.length > 11) {
-    showToast("電話番号は10〜11桁の数字で入力してください。", "warn");
-    return;
-  }
-  if (inp) inp.value = phone;
+      try { localStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
 
-  try{
-    setPill("warn","照合中…");
+      params.delete('reset');
+      params.set('force_phone', '1');
 
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set("api", "resolve_member");
-    url.searchParams.set("token", API_TOKEN_PAY);
-    url.searchParams.set("userId", lineUserId);
-    url.searchParams.set("phone", phone);
+      const cleanUrl =
+        window.location.pathname +
+        (params.toString() ? '?' + params.toString() : '') +
+        window.location.hash;
 
-    const res = await jsonp(url.toString());
-
-    // 1) 成功 → member_id をURLへ
-    if (res && res.status === "success" && res.member_id){
-      setPill("warn","会員確定…");
-      // ★GASがmember_nameを返す場合は保存
-      const phoneResName = String(res.member_name || '').trim();
-      const phoneResMid = String(res.member_id).trim();
-      if (phoneResName) { try { sessionStorage.setItem('sol_pay_mname_' + phoneResMid, phoneResName); } catch(_){} }
-      replaceUrlWithMemberId_(phoneResMid);
+      setTimeout(() => window.location.replace(cleanUrl), 100);
       return;
     }
-
-    // 2) 複数候補 → 既存の memberPicker を表示して選ばせる
-    if (res && res.status === "need_member_select" && Array.isArray(res.candidates) && res.candidates.length){
-      // ★兄弟ケース：電話番号とrowIndex付き候補を保存（selectMember時のlink書き込みに使う）
-      gLinkPhone = phone;
-      gLinkCandidates = res.candidates; // rowIndex を含む生データ
-      const members = res.candidates.map(c => ({
-        member_id: c.member_id,
-        member_name: c.member_name,
-        member_type: c.member_type
-      }));
-      showMemberPicker_(members);
-      showToast("該当が複数あります。決済する会員を選択してください。", "warn");
-      setPill("warn","会員を選択");
-      return;
-    }
-
-    // 3) 電話番号に一致する会員なし → 丁寧な案内ポップアップ（行き止まりにしない）
-    const errMsg = String((res && res.message) || "");
-    if (res && res.status === "error" && /no match phone/i.test(errMsg)) {
-      setPill("warn","会員が見つかりません");
-      showPhoneNotFoundGuide_(phone);
-      return;
-    }
-
-    // 4) その他（error / 想定外）
-    setPill("bad","紐付け失敗");
-    openGuide_({
-      icon: "⚠️", iconWarn: true,
-      title: "会員情報を確認できませんでした",
-      html: `<p>システム側で会員情報の照合ができませんでした。時間をおいてもう一度お試しください。</p>
-             <p class="guideNote">繰り返し表示される場合は、お手数ですがスタッフ・受付にお声がけください。</p>`,
-      buttons: [
-        { label: "もう一度試す", onClick: () => { closeGuide_(); window.linkByPhoneStart(); } },
-        { label: "閉じる", kind: "text" }
-      ]
-    });
-
-  }catch(e){
-    setPill("bad","エラー");
-    openGuide_({
-      icon: "📶", iconWarn: true,
-      title: "通信に失敗しました",
-      html: `<p>電波の良い場所で、もう一度お試しください。</p>`,
-      buttons: [
-        { label: "もう一度試す", onClick: () => { closeGuide_(); window.linkByPhoneStart(); } },
-        { label: "閉じる", kind: "text" }
-      ]
-    });
-  }
-};
-
-
-
-
-/** ==========================
- *  member選択UI
- *  ========================== */
-function showMemberPicker_(members){
-  const wrap = document.getElementById("memberPicker");
-  const list = document.getElementById("memberList");
-  if (!wrap || !list) return;
-
-  list.innerHTML = members.map(m => {
-    const mid = String(m.member_id || '').trim();
-    const name = String(m.member_name || '').trim() || "（名前未設定）";
-    const type = String(m.member_type || '').trim();
-    return `
-      <button class="pickBtn" onclick="selectMember('${mid}', '${escapeHtml(name).replace(/'/g, '\\')}')" >
-        <div class="pickName">${escapeHtml(name)}</div>
-        <div class="pickSub">${escapeHtml(type ? type + " / " : "")}${escapeHtml(mid)}</div>
-      </button>
-    `;
-  }).join("");
-
-  wrap.style.display = "block";
-}
-
-window.selectMember = async function(mid, name){
-  mid = String(mid || '').trim();
-  if (!mid) return;
-  // ★会員名をsessionStorageに保存（リロード後に表示するため）
-  if (name) { try { sessionStorage.setItem('sol_pay_mname_' + mid, String(name)); } catch(_){} }
-
-  // ★兄弟ケース：候補が保存されている場合、rowIndex付きで resolve_member を再呼び出し
-  // → members(B) の line_user_id 列に書き込み + member_line_links に登録
-  // → これにより assertCheckoutAccess_ の①が通るようになる
-  if (gLinkPhone && gLinkCandidates.length) {
-    const cand = gLinkCandidates.find(c => String(c.member_id || '').trim() === mid);
-    if (cand && cand.rowIndex) {
-      try {
-        setPill("warn","会員を確定中…");
-        const url = new URL(GAS_EXEC);
-        url.searchParams.set("api", "resolve_member");
-        url.searchParams.set("token", API_TOKEN_PAY);
-        url.searchParams.set("userId", lineUserId);
-        url.searchParams.set("phone", gLinkPhone);
-        url.searchParams.set("rowIndex", String(cand.rowIndex));
-        await jsonp(url.toString());
-      } catch(e) {
-        // 失敗しても遷移は続ける（assertCheckoutAccess_③のphone照合にフォールバック）
-      }
-    }
-  }
-
-  replaceUrlWithMemberId_(mid);
-};
-
-/** ==========================
- *  boot
- *  ========================== */
-function withTimeout(p, ms, label){
-  let t;
-  const timeout = new Promise((_, rej)=> t=setTimeout(()=>rej(new Error(label+" timeout")), ms));
-  return Promise.race([p, timeout]).finally(()=>clearTimeout(t));
-}
-
-(async function boot(){
-  const btnPortal = document.getElementById('btnPortal');
-  if (btnPortal){
-    btnPortal.disabled = true;                 // boot完了まで無効
-    btnPortal.addEventListener('click', onClickPortal_);
-  }
-
-  setButtonsEnabled(false);
-  showOverlay(); // ★ boot中ローディング
-  setPill("warn","起動中…");
-  // member_id はURLから
-  const u = new URL(location.href);
-  memberId = String(u.searchParams.get("member_id") || u.searchParams.get("memberId") || "").trim();
-  const switchMode = u.searchParams.get("switch") === "1"; // ★「別の会員として支払う」ボタン経由フラグ
-  const linkMode   = u.searchParams.get("link") === "1";   // ★「このスマホを登録する」案内経由フラグ
-
-  if (memberId){
-    // ★sessionStorageから会員名を取得して表示
-    let cachedName = "";
-    try { cachedName = sessionStorage.getItem('sol_pay_mname_' + memberId) || ""; } catch(_){}
-    document.getElementById("targetName").textContent = cachedName || "指定あり";
-    // chip表示（ID）
-    const chipEl = document.getElementById("memberChip");
-    const chipDiv = document.getElementById("memberChipDivider");
-    if (chipEl) chipEl.style.display = "inline-flex";
-    if (chipDiv) chipDiv.style.display = "";
-    document.getElementById("memberIdShort").textContent = shortId(memberId);
-    // ★会員名インライン表示
-    if (cachedName){
-      const badge = document.getElementById("memberNameBadge");
-      const nameDiv = document.getElementById("memberNameDivider");
-      const nameEl = document.getElementById("memberNameText");
-      if (badge && nameEl){
-        nameEl.textContent = cachedName;
-        badge.style.display = "flex";
-        if (nameDiv) nameDiv.style.display = "";
-      }
-    }
-  } else {
-    document.getElementById("targetName").textContent = "未指定";
-    document.getElementById("memberChip").style.display = "none";
-  }
-
-  try{
-    setPill("warn","LIFF初期化…");
-    await withTimeout(liff.init({ liffId: LIFF_ID }), 20000, "liff.init");
-
-    if (!liff.isLoggedIn()){
-      setPill("warn","LINEログイン…");
-      liff.login({ redirectUri: location.href });
-      return;
-    }
-
-    setPill("warn","プロフィール取得…");
-
-    let prof;
-    try{
-      prof = await withTimeout(liff.getProfile(), 15000, "liff.getProfile");
-    } catch (e){
-      const msg = String(e && e.message ? e.message : e);
-
-      if (msg.includes("Invalid token")){
-        setPill("warn","認証更新中…");
-        try{ liff.logout(); }catch(_){}
-        liff.login({ redirectUri: location.href });
-        return;
-      }
-      throw e;
-    }
-
-    lineUserId = prof.userId;
-    displayName = prof.displayName || "";
-
-    document.getElementById("hello").textContent = `こんにちは、${displayName}さん`;
-    document.getElementById("desc").textContent =
-      "プランを選択するとStripeの決済ページに移動します。決済完了後、会員情報が更新されます。";
-    
-    // ★並列化：単発商品一覧 と 会員照合 を同時取得
-    let members = [];
-    if (!memberId) {
-      setPill("warn","会員確認中…");
-      setButtonsEnabled(false);
-      const [, fetchedMembers] = await Promise.all([
-        loadOneTimeItems(),
-        fetchMembersByLineUserId_(lineUserId)
-      ]);
-      members = fetchedMembers;
-    } else {
-      await loadOneTimeItems();
-    }
-
-    // ★ここから：member_idが無いなら、この画面で候補取得→選択
-    if (!memberId){
-
-      // ★ 家族の招待リンク（?invite_code=123456）から開いた場合は、コード入力を最優先で表示
-      //   ※LIFFのURLパラメータは liff.init 後に復元されるため、ここで読み直す
-      const inviteCode = String(new URL(location.href).searchParams.get("invite_code") || "").replace(/[^\d]/g, "").slice(0, 6);
-      if (inviteCode){
-        setPill("warn","認証コードで照合");
-        document.getElementById("phoneLinkArea").style.display = "block";
-        hideOverlay();
-        openRedeemCode_(inviteCode);
-        return;
-      }
-
-      // ★「このスマホを登録する」案内経由：電話番号 or 認証コードの選択ポップアップ
-      if (linkMode){
-        setPill("warn","このスマホを登録");
-        document.getElementById("phoneLinkArea").style.display = "block";
-        hideOverlay();
-        showFirstTimeGuide_();
-        return;
-      }
-
-      // ★「別の会員として支払う」ボタン経由の場合は、電話番号入力を強制表示
-      if (switchMode){
-        setPill("warn","別の会員を検索");
-        showToast("電話番号で別の会員を検索してください（ハイフンなし）。", "warn");
-        document.getElementById("phoneLinkArea").style.display = "block";
-        hideOverlay();
-        return;
-      }
-
-      if (members.length === 0){
-        setPill("warn","初回紐付け");
-        document.getElementById("phoneLinkArea").style.display = "block";
-        hideOverlay();
-        // ★ トーストではなく、選べる案内ポップアップで誘導（電話番号 or 家族の認証コード）
-        showFirstTimeGuide_();
-        return;
-      }
-
-      if (members.length === 1){
-        const mid = String(members[0].member_id || '').trim();
-        if (!mid) throw new Error("member_id missing in response");
-        // ★名前をsessionStorageに保存してからリロード
-        const autoName = String(members[0].member_name || '').trim();
-        if (autoName) { try { sessionStorage.setItem('sol_pay_mname_' + mid, autoName); } catch(_){} }
-        setPill("warn","会員確定…");
-        replaceUrlWithMemberId_(mid);
-        return;
-      }
-
-      // 複数
-      showMemberPicker_(members);
-      showToast("決済する会員を選択してください。", "warn");
-      setPill("warn","会員を選択");
-      hideOverlay();
-      return;
-    }
-    // member_id ありならOK
-    hideOverlay(); // ★ boot完了
-    setPill("ok","準備OK");
-    setButtonsEnabled(true);
-    booted = true;
-    // ★ 別の会員 / 決済履歴ボタンを横並びで表示
-    const maa = document.getElementById("memberActionArea");
-    if (maa) maa.style.display = "flex";
-
-    const btnPortal = document.getElementById('btnPortal');
-    if (btnPortal) btnPortal.disabled = false;
-
-    // ★ 契約中の表示（月謝の重複防止 2026-12）：待たずに裏で読む（失敗しても今までどおりの画面）
-    loadContractStatus_();
-
-  }catch(e){
-    hideOverlay(); // ★ boot失敗時も解除
-    setPill("bad","起動失敗");
-    setButtonsEnabled(false);
-    showToast("起動に失敗しました。LINEアプリを再起動してもう一度お試しください。", "bad");
+  } catch (e) {
+    console.error('[DEBUG RESET ERROR]', e);
   }
 })();
 
-/** ==========================
- *  Pay
- *  ========================== */
-async function loadOneTimeItems(){
-  try{
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set("api", "list_onetime_items");
-    url.searchParams.set("token", API_TOKEN_PAY);
+  /* ====== 設定（必ず差し替え） ====== */
+  const LIFF_ID   = "2008938862-AlepUDEH";
+  const API_URL   = "https://script.google.com/macros/s/AKfycby5I_79Y4b44ldbpM5tUBHtTF1hIOx9e0q1LMnA7K_bPzZ-VeYuDWkLo1nh4eQ82cNs/exec";
+  const API_TOKEN = "sol_checkin_2026_144025036146";
+  const STAMP_URL        = "https://liff.line.me/1654883656-XqwKRkd4/?searchId=849rmjko&shopcardProgramId=01HG80PGE6KDYNYF61RB36SHHD&printablePointId=9cN1kUjyRBqOiexb4KelOfpruP63PRucZ7_BistMav0";
+  const STAMP_URL_DOUBLE = "https://liff.line.me/1654883656-XqwKRkd4/?searchId=849rmjko&shopcardProgramId=01HG80PGE6KDYNYF61RB36SHHD&printablePointId=MumAot2UNX-01-BC-eTc5xEADlegdTiMD-INoMt-ExU";
+  /* =================================== */
 
-    const res = await jsonp(url.toString());
-    console.log("list_onetime_items res =", res);
-    const root = document.getElementById("oneTimeItems");
-    if (!root) return;
+  // ★ force_phone 判定（開発・受付テスト用：電話番号入力を強制）
+  const QS = new URLSearchParams(window.location.search);
+  const FORCE_PHONE = (QS.get('force_phone') === '1');
 
-    if (!res || res.status !== "success" || !Array.isArray(res.items)) {
-      root.innerHTML = "";
-      return;
-    }
+  const REDIRECT_DELAY_MS = 2500;
+  const JSONP_TIMEOUT_MS  = 22000;  // GAS最悪処理時間(14s)に対する余裕を確保
 
-    if (!res.items.length) {
-      root.innerHTML = `<div class="plan"><div class="top"><div><h3>イベント代やその他のお支払いがある場合<br>この欄に決済ボタンが表示されます。</h3></div></div></div>`;
-      return;
-    }
+  /* ===== 本日チェックイン済み（端末側・表示用） ===== */
+  const DONE_CACHE_PREFIX = "sol_checkin_done_"; // + YYYYMMDD
 
-    root.innerHTML = res.items.map(item => `
-      <div class="plan">
-        <div class="top">
-          <div>
-            <h3>${escapeHtml_(item.item_name || item.plan)}</h3>
-            <div class="meta">${escapeHtml_(item.note || 'こちらのボタンからお支払いが可能です。')}</div>
-          </div>
-        </div>
-        <div class="bottom">
-          <button class="btn" onclick="startPay('${escapeJs_(item.plan)}')">
-            <span>購入する</span>
-          </button>
-        </div>
-      </div>
-    `).join("");
-  }catch(e){
-    const root = document.getElementById("oneTimeItems");
-    if (root) {
-      root.innerHTML = `<div class="plan"><div class="top"><div><h3>単発商品の読込に失敗しました</h3><div class="meta">console を確認してください</div></div></div></div>`;
-    }
-    console.error("loadOneTimeItems failed:", e);
+  // ==========================================================
+  // ★ 自動チェックイン フロー状態
+  //   QR読込 → LIFF起動 → auto_checkin API → 状態に応じてUI分岐
+  // ==========================================================
+  let LINE_USER_ID = "";
+  let LINE_DISPLAY_NAME = "";
+  let TODAY_WD = "";
+
+  let PHONE_FAILED       = false;  // ★電話番号で照合できなかった（→お名前検索・認証コードの導線を出す）
+  let TARGET_MEMBER_ID   = "";     // このチェックインの対象member_id（複数会員LINE・候補確定時にセット）
+  let PENDING_ROW_INDEX  = 0;      // 初回紐付け候補のA側行番号（confirm=1で確定）
+  let PENDING_CONFIRM    = false;  // 候補確定フラグ
+  let FORCE_UNRESOLVED   = false;  // クラス未判別を承知でチェックインするフラグ
+  let SELECTED_CLASS_ID  = "";     // ★V3: 本人がクラスカード／ボタンで選んだclass_id（空なら時刻で自動判別）
+  let CLASS_CHANGE_OPTIONS = [];   // ★V3: 完了画面の「クラスを変更」候補（サーバーから返る。空ならボタン非表示）
+  let CHANGE_IN_FLIGHT   = false;  // ★V3: クラス変更の二重送信防止
+  let CHECKIN_REQ_ID     = newReqId_();  // 冪等キー（対象会員・対象クラスが変わるたびに再生成）
+  let LINKED_MEMBERS     = [];     // 成功時にサーバーから返る「このLINEに紐付く会員一覧」
+  let CURRENT_CLASS      = { class_id:"", class_name:"", class_resolved:false, stamp_count:1 };
+  let AUTO_IN_FLIGHT     = false;  // 二重送信防止
+  let STAMP_TIMER        = null;   // スタンプ遷移タイマー（「別の会員」押下でキャンセル可能に）
+
+  function newReqId_(){
+    return "rid_" + Date.now() + "_" + Math.random().toString(36).slice(2);
   }
-}
-function escapeHtml_(s){
-  return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
 
-function escapeJs_(s){
-  return String(s || '')
-    .replace(/\\/g, '\\\\')
-    .replace(/'/g, "\\'");
-}
-/* ==========================================================
- *  ★ 月謝の対象月（今月分／来月分）2026-10-29
- *  月謝のボタンを押したら、何月分の月謝かを選んでもらう。
- *  月の後半に「今月分」を買ってしまい、ほとんど使えないまま1か月分を払うのを防ぐ。
- *  （サーバーも同じ決まりで確かめる：月謝の対象月.js）
- *  ========================================================== */
-const MONTHLY_CARD_PLANS = ["month4", "month8", "month12", "unlimited"];
-function isMonthlyPlan_(plan){
-  const p = String(plan || "");
-  return MONTHLY_CARD_PLANS.indexOf(p) >= 0 || /^(month4|month8|month12|unlimited)_manual$/.test(p);
-}
+  // ==========================================================
+  // ★★ 修正K: 「スタンプ前のチェックイン」を端末に覚えておく
+  //   ローディング中に画面を閉じた／通信が切れた人が QR を読み直したとき、
+  //   同じ request_id で送り直す → サーバーが「記録済みの同じチェックイン」と判定して
+  //   成功を返す → スタンプへ進める（従来は「チェックイン済み」で止まりスタンプなし）。
+  //   スタンプ画面を開いた時点・別の会員に切り替えた時点で消す。当日分のみ有効。
+  // ==========================================================
+  const PENDING_CK_KEY = "sol_ck_pending_v1";
+  let RESUMED_PENDING = false;   // 起動時に未完了のチェックインを引き継いだか（サーバーへ retry=1 を送る）
 
-/** 日本時間の今（スマホの時刻設定が日本以外でも日本時間で数える） */
-function jstNow_(){
-  const d = new Date(Date.now() + 9 * 3600 * 1000);
-  return { ms: Date.now(), y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() };
-}
-function ymStr_(y, m){ return String(y) + String(m).padStart(2, "0"); }
-/** その月の1日 hour 時（日本時間）のミリ秒 */
-function jstMonthStartMs_(y, m, hour){ return Date.UTC(y, m - 1, 1, hour || 0) - 9 * 3600 * 1000; }
+  function savePendingCheckin_(){
+    try {
+      localStorage.setItem(PENDING_CK_KEY, JSON.stringify({
+        rid:       CHECKIN_REQ_ID,
+        date:      formatJstYmdCompact_(),
+        uid:       LINE_USER_ID,
+        member_id: TARGET_MEMBER_ID || "",
+        ts:        Date.now()
+      }));
+    } catch(_) {}
+  }
+  function loadPendingCheckin_(){
+    try {
+      const o = JSON.parse(localStorage.getItem(PENDING_CK_KEY) || "null");
+      if (o && o.rid && o.date === formatJstYmdCompact_() && o.uid && o.uid === LINE_USER_ID) return o;
+    } catch(_) {}
+    return null;
+  }
+  function clearPendingCheckin_(){
+    try { localStorage.removeItem(PENDING_CK_KEY); } catch(_) {}
+    RESUMED_PENDING = false;
+  }
 
-function monthPickInfo_(plan){
-  const j = jstNow_();
-  const nm = j.m === 12 ? 1 : j.m + 1;
-  const ny = j.m === 12 ? j.y + 1 : j.y;
-  const lastDay = new Date(Date.UTC(j.y, j.m, 0)).getUTCDate();
-  const isCard = MONTHLY_CARD_PLANS.indexOf(String(plan)) >= 0;
-  const nextFirstNoon = jstMonthStartMs_(ny, nm, 12);
-  return {
-    isCard,
-    thisYm: ymStr_(j.y, j.m), nextYm: ymStr_(ny, nm),
-    thisM: j.m, nextM: nm,
-    daysLeft: lastDay - j.d + 1,
-    laterHalf: j.d >= 16,
-    // カードの今月分：翌月1日12:00 まで48時間（＋10分）を切ると Stripe で作れない
-    cardThisBlocked: isCard && (nextFirstNoon - j.ms) < (48 * 3600 + 10 * 60) * 1000,
-    // カードの来月分：1日の 0:00〜12:10 は起点（翌月1日12:00）が1か月を超える（サーバーは 12:05 まで止める）
-    cardNextBlocked: isCard && j.d === 1 && (j.h * 60 + j.mi) < 12 * 60 + 10
+  const $ = (id) => document.getElementById(id);
+
+  // ==========================================================
+  // 共通モーダル：支払い/回数
+  // ==========================================================
+  function showPayModal(title, text, onOk, warn){
+    $("payModalTitle").textContent = title || "お支払いの確認";
+    $("payModalText").textContent = text || "";
+    $("payModal").classList.toggle("payWarn", warn === true);
+    $("payModal").classList.add("show");
+
+    const btn = $("payModalOk");
+    btn.onclick = () => {
+      $("payModal").classList.remove("show");
+      if (typeof onOk === "function") onOk();
+    };
+  }
+
+  function showLinkModal(){ $("linkModal").classList.add("show"); }
+  function hideLinkModal(){ $("linkModal").classList.remove("show"); }
+
+  // ==========================================================
+  // ★ 電話番号モーダル
+  // ==========================================================
+  function showPhoneModal(opts){
+    opts = opts || {};
+
+    if (opts.title) $("phoneModalTitle").textContent = opts.title;
+    else $("phoneModalTitle").textContent = "初回登録：電話番号";
+
+    if (opts.text) $("phoneModalText").innerHTML = opts.text;
+    else $("phoneModalText").innerHTML = "このスマホでは初めてのチェックインです。<br>会員登録時の電話番号（ハイフンなし）を入力してください。";
+
+    if (opts.okLabel) $("phoneModalOk").textContent = opts.okLabel;
+    else $("phoneModalOk").textContent = "この番号で確認する";
+
+    // インライン欄の現在値をモーダルに同期
+    $("phoneModalInput").value = $("phoneInput").value || "";
+    hidePhoneModalError_();
+    $("phoneModalField").classList.remove("error");
+
+    // ★ 会員照合は電話番号が基本。照合できなかった後だけ「お名前検索・認証コード」を出す
+    $("phoneAltRow").style.display = PHONE_FAILED ? "flex" : "none";
+
+    $("phoneModal").classList.add("show");
+
+    setTimeout(() => {
+      try { $("phoneModalInput").focus(); $("phoneModalInput").select && $("phoneModalInput").select(); } catch(_) {}
+    }, 180);
+  }
+
+  function hidePhoneModal(){
+    $("phoneModal").classList.remove("show");
+    $("phoneModalField").classList.remove("error");
+    hidePhoneModalError_();
+  }
+
+  function showPhoneModalError_(msg){
+    const el = $("phoneModalErrorText");
+    if (el) {
+      el.textContent = msg || "電話番号を確認してください。";
+      el.classList.add("show");
+    }
+    $("phoneModalField").classList.add("error");
+  }
+
+  function hidePhoneModalError_(){
+    const el = $("phoneModalErrorText");
+    if (el) el.classList.remove("show");
+  }
+
+  function highlightInlinePhoneWrap_(){
+    const w = $("phoneWrap");
+    if (!w) return;
+    w.style.display = "block";
+    w.classList.remove("attention");
+    void w.offsetWidth;
+    w.classList.add("attention");
+    setTimeout(() => {
+      try { w.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(_) {}
+      try { $("phoneInput").focus(); } catch(_) {}
+    }, 80);
+  }
+
+  // ==========================================================
+  // ★ お名前検索モーダル（電話番号NG時の救済）
+  // ==========================================================
+  function openNameModal(msg){
+    hidePhoneModal();
+    // ★ 見つからなかった電話番号を送信し続けないようクリア（お名前検索経路）
+    $("phoneInput").value = "";
+    $("nameModalText").innerHTML = msg
+      || "会員登録時のお名前を入力してください。<br>（姓のみ・名のみでも検索できます）";
+    $("nameModalInput").value = "";
+    hideNameModalError_();
+    $("nameModal").classList.add("show");
+    setTimeout(() => { try { $("nameModalInput").focus(); } catch(_) {} }, 180);
+  }
+  function hideNameModal(){
+    $("nameModal").classList.remove("show");
+    hideNameModalError_();
+  }
+  function showNameModalError_(msg){
+    const el = $("nameModalErrorText");
+    if (el) { el.textContent = msg || "お名前を確認してください。"; el.classList.add("show"); }
+    $("nameModalField").classList.add("error");
+  }
+  function hideNameModalError_(){
+    const el = $("nameModalErrorText");
+    if (el) el.classList.remove("show");
+    $("nameModalField").classList.remove("error");
+  }
+
+  // ==========================================================
+  // 会員候補モーダル（電話/名前検索の候補・複数会員LINEの選択）
+  // ==========================================================
+  function renderCandidateText(c){
+    const name = (c && c.member_name) ? c.member_name : "";
+    const type = (c && c.member_type) ? ` / ${c.member_type}` : "";
+    return `${name}${type}`.trim() || "会員";
+  }
+
+  function openLinkConfirm(candidate){
+    $("linkModalTitle").textContent = "会員確認";
+    $("linkModalText").textContent = `この会員で間違いありませんか？\n${renderCandidateText(candidate)}`;
+    $("linkModalList").style.display = "none";
+    $("linkModalList").innerHTML = "";
+
+    const newMemberId = String(candidate && candidate.member_id ? candidate.member_id : "").trim();
+    PENDING_ROW_INDEX = Number(candidate && candidate.rowIndex ? candidate.rowIndex : 0);
+    PENDING_CONFIRM = PENDING_ROW_INDEX > 1;  // rowIndexがある候補（初回紐付け）のみconfirm対象
+
+    // ★ 対象会員が変わったら冪等キーを再生成（別会員のチェックインが前回のキャッシュに吸われるのを防ぐ）
+    if (newMemberId && newMemberId !== TARGET_MEMBER_ID) {
+      TARGET_MEMBER_ID = newMemberId;
+      CHECKIN_REQ_ID = newReqId_();
+    }
+
+    if (candidate) {
+      updateTargetDisplay_(
+        String(candidate.member_name || "").trim(),
+        String(candidate.member_type || "").trim(),
+        newMemberId
+      );
+    }
+
+    showLinkModal();
+  }
+
+  function openLinkSelect(candidates, opts){
+    opts = opts || {};
+    $("linkModalTitle").textContent = opts.title || "会員選択";
+    $("linkModalText").textContent = opts.text || "該当する会員を選択してください。";
+
+    const box = $("linkModalList");
+    box.style.display = "block";
+    box.innerHTML = "";
+
+    (candidates || []).forEach(c => {
+      const btn = document.createElement("button");
+      btn.className = "btn";
+      btn.style.width = "100%";
+      btn.style.marginTop = "8px";
+      btn.textContent = renderCandidateText(c);
+      btn.onclick = () => openLinkConfirm(c);
+      box.appendChild(btn);
+    });
+
+    // ★ 「別の会員をチェックイン」から来た場合は電話番号検索の導線も出す
+    if (opts.withPhoneSearch) {
+      const btnP = document.createElement("button");
+      btnP.className = "btn";
+      btnP.style.width = "100%";
+      btnP.style.marginTop = "8px";
+      btnP.style.background = "rgba(255,255,255,.06)";
+      btnP.textContent = "上記以外の会員（電話番号で検索）";
+      btnP.onclick = () => {
+        hideLinkModal();
+        showPhoneModal({
+          title: "会員の電話番号",
+          text: "チェックインする会員の登録電話番号（ハイフンなし）を入力してください。"
+        });
+      };
+      box.appendChild(btnP);
+    }
+
+    PENDING_ROW_INDEX = 0;
+    PENDING_CONFIRM = false;
+
+    showLinkModal();
+  }
+
+  // モーダルボタン
+  $("linkModalCancel").onclick = () => {
+    hideLinkModal();
+    PENDING_CONFIRM = false;
+    PENDING_ROW_INDEX = 0;
+    showRetryButton_("会員選択をキャンセルしました。");
   };
-}
+  $("linkModalOk").onclick = async () => {
+    hideLinkModal();
+    // 候補確定（confirmあり）or 会員選択のみ（member_idのみ）→ そのままチェックイン続行
+    await runAutoCheckin();
+  };
 
-function planLabelForPick_(plan){
-  const btn = document.querySelector(`.btn[data-plan="${plan}"]`);
-  const card = btn ? btn.closest(".plan") : null;
-  const name = card && card.querySelector("h3") ? card.querySelector("h3").textContent.trim() : "";
-  const yen = card && card.querySelector(".yen") ? card.querySelector(".yen").textContent.trim() : "";
-  return [name, yen].filter(Boolean).join("　");
-}
+  // ====== 電話番号モーダル ボタン制御 ======
+  $("phoneModalCancel").onclick = () => {
+    hidePhoneModal();
+    highlightInlinePhoneWrap_();
+    showRetryButton_("画面下の電話番号入力欄から入力し、「もう一度チェックインする」を押してください。");
+  };
 
-let _monthPickPlan = "";
-function openMonthPick_(plan){
-  const k = monthPickInfo_(plan);
-  _monthPickPlan = plan;
+  $("phoneModalOk").onclick = async () => {
+    const raw = $("phoneModalInput").value;
+    const v = normalizePhone(raw);
+    if (!v) {
+      showPhoneModalError_("電話番号を入力してください（ハイフンなし）。");
+      try { $("phoneModalInput").focus(); } catch(_) {}
+      return;
+    }
+    if (v.length < 10 || v.length > 11) {
+      showPhoneModalError_("電話番号の桁数を確認してください（10〜11桁）。");
+      try { $("phoneModalInput").focus(); } catch(_) {}
+      return;
+    }
 
-  const thisOpt = { key: "this", ym: k.thisYm, disabled: k.cardThisBlocked,
-    title: `今月分（${k.thisM}月分${k.isCard ? "から" : ""}）`,
-    desc: k.isCard
-      ? `今日、${k.thisM}月分を一括でお支払い。${k.nextM}月1日からは毎月1日に自動でお支払いされます。`
-      : `${k.thisM}月末まで有効です。`,
-    warn: k.cardThisBlocked
-      ? `月末のため、カードの今月分はお申し込みいただけません（${k.thisM}月のレッスンは都度払いになります）。`
-      : (k.laterHalf ? `${k.thisM}月は残り${k.daysLeft}日です。今月分を選ぶと${k.thisM}月分の月謝が1か月分かかります。` : "") };
-  const nextOpt = { key: "next", ym: k.nextYm, disabled: k.cardNextBlocked,
-    title: `来月分（${k.nextM}月分${k.isCard ? "から" : ""}）`,
-    desc: k.isCard
-      ? `今日のお支払いはありません。${k.nextM}月1日 12:00 に初回のお引き落とし、以後毎月1日に自動でお支払いされます。`
-      : `${k.nextM}月のレッスンに使えます（${k.thisM}月のレッスンには使えません）。`,
-    warn: k.cardNextBlocked ? "カードの来月分は、本日12:10以降にお申し込みいただけます。" : "" };
+    // インライン入力欄に同期して自動チェックイン再実行
+    $("phoneInput").value = v;
+    $("phoneWrap").style.display = "block";
+    hidePhoneModal();
+    await runAutoCheckin();
+  };
 
-  const recoNext = k.laterHalf || k.cardThisBlocked;
-  const opts = recoNext ? [nextOpt, thisOpt] : [thisOpt, nextOpt];
-  const reco = opts.find(o => !o.disabled);
-
-  const optHtml = opts.map(o => `
-    <button type="button" class="monthOpt${o === reco ? " reco" : ""}" data-pick="${o.key}" ${o.disabled ? "disabled" : ""}
-      onclick="pickMonth_('${o.key}', '${o.ym}')">
-      <div class="monthOptHead">${escapeHtml(o.title)}${o === reco && recoNext ? '<span class="monthOptBadge">おすすめ</span>' : ""}</div>
-      <div class="monthOptDesc">${escapeHtml(o.desc)}</div>
-      ${o.warn ? `<div class="monthOptWarn">⚠ ${escapeHtml(o.warn)}</div>` : ""}
-    </button>`).join("");
-
-  openGuide_({
-    icon: "🗓",
-    title: "何月分の月謝ですか？",
-    html: `<div class="monthPickPlan">${escapeHtml(planLabelForPick_(plan))}</div><div class="monthPick">${optHtml}</div>`,
-    buttons: [{ label: "やめる", kind: "text" }]
+  $("phoneModalInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("phoneModalOk").click(); }
   });
-}
+  $("phoneModal").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "phoneModal") $("phoneModalCancel").click();
+  });
+  $("phoneModalInput").addEventListener("input", () => {
+    hidePhoneModalError_();
+    $("phoneModalField").classList.remove("error");
+  });
 
-function pickMonth_(key, ym){
-  const plan = _monthPickPlan;
-  closeGuide_();
-  if (!plan) return;
-  startPayWith_(plan, { ym: ym, picked: true, isNext: key === "next" });
-}
-
-async function startPay(plan){
-  if (!booted || paying) return;
-
-  // ★安全装置：member_id無しで決済を作らせない
-  if (!memberId){
-    showToast("会員が未選択です。\n上の会員選択から先に選んでください。", "warn");
-    return;
-  }
-
-  // ★月謝は「今月分／来月分」を選んでから
-  if (isMonthlyPlan_(plan)) { openMonthPick_(plan); return; }
-  return startPayWith_(plan, {});
-}
-
-async function startPayWith_(plan, pick){
-  if (!booted || paying) return;
-  if (!memberId){
-    showToast("会員が未選択です。\n上の会員選択から先に選んでください。", "warn");
-    return;
-  }
-  pick = pick || {};
-
-  paying = true;
-  showOverlay(); // ★ ローディング表示
-
-  const btn = document.querySelector(`.btn[data-plan="${plan}"]`);
-  const original = btn ? btn.innerHTML : "";
-
-  try{
-    hideToast();
-    setButtonsEnabled(false);
-    setPill("warn","決済準備…");
-
-    if (btn){
-      btn.innerHTML = `<span class="spinner"></span><span>準備中…</span>`;
-      btn.disabled = true;
-    }
-
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set("api", "create_checkout");
-    url.searchParams.set("token", API_TOKEN_PAY);
-    url.searchParams.set("lineUserId", lineUserId);
-    url.searchParams.set("plan", plan);
-    url.searchParams.set("yyyymm", pick.picked ? pick.ym : yyyymmNow());
-    if (pick.picked) url.searchParams.set("month_pick", "1"); // ★今月分／来月分を選んだ
-    url.searchParams.set("member_id", memberId); // ★必須
-
-    const res = await jsonp(url.toString());
-
-    if (!res || res.status !== "success" || !res.url) {
-      // ★エラーコードに応じて日本語メッセージを表示
-      const code = res && res.code ? res.code : (res && res.message ? res.message : "");
-
-      if (code === "already_paid_this_month") {
-        const days = res.remain_days ? `（翌月まであと ${res.remain_days} 日）` : "";
-        const ymTxt = String(res.yyyymm || "");
-        showToast(
-          res.is_next_month
-            ? `${Number(ymTxt.slice(4, 6)) || ""}月分の月謝はお支払い済みです。`
-            : "月謝プランを購入済みです。\nプラン変更は「プラン変更」ボタンから行ってください。\n" + days,
-          "warn"
-        );
-        // ボタンを元に戻して終了（例外は投げない）
-        setButtonsEnabled(true);
-        if (btn){ btn.innerHTML = original; btn.disabled = false; }
-        setPill("ok", "準備OK");
-        paying = false;
-        return;
-      }
-
-      // ★ 月謝の重複防止（2026-12）：もう月謝を契約中・支払い失敗中 → 案内のポップアップ（二重の申し込みを止める）
-      if (code === "already_subscribed" || code === "subscription_payment_issue") {
-        showSubscribedGuide_(res);
-        setButtonsEnabled(true);
-        if (btn){ btn.innerHTML = original; btn.disabled = false; }
-        setPill("ok", "準備OK");
-        paying = false;
-        return;
-      }
-
-      // その他のエラーは日本語に変換して表示
-      const msgMap = {
-        "member_id required"              : "会員情報が取得できていません。再読み込みしてください。",
-        "lineUserId required"             : "LINE連携が確認できません。再読み込みしてください。",
-        "member_not_found"                : "会員情報が見つかりません。受付にお問い合わせください。",
-        "member_bound_to_other_line"      : "この会員IDは別のLINEアカウントに紐付いています。",
-        "member_linked_to_other_line"     : "この会員は別のLINEアカウントで登録済みです。",
-        "phone_required_for_first_checkout": "初回登録には電話番号が必要です。",
-        "phone_mismatch"                  : "電話番号が会員情報と一致しません。",
-        "member_phone_missing"            : "会員情報に電話番号が登録されていません。受付にお問い合わせください。",
-        "unknown_plan_or_price"           : "選択されたプランの設定が見つかりません。受付にお問い合わせください。",
-        "STRIPE_SECRET_KEY 未設定"         : "システムエラーが発生しました。受付にお問い合わせください。",
-        "initial_price_not_configured"    : "プランの初期設定が完了していません。受付にお問い合わせください。",
-        "stripe_create_session_failed"    : "決済ページの作成に失敗しました。しばらくしてから再試行してください。",
-        "STRIPE_PM_CONFIG_ONETIME 未設定"  : "システムエラーが発生しました。受付にお問い合わせください。",
-        // ★月謝の対象月（今月分／来月分）
-        "target_month_passed"             : "月が変わりました。お手数ですが、もう一度プランを選んでください。",
-        "target_month_invalid"            : "対象の月が正しくありません。画面を再読み込みしてください。",
-        "card_this_month_too_late"        : "月末のため、カードの今月分はお申し込みいただけません。「来月分」をお選びください（今月のレッスンは都度払いになります）。",
-        "card_next_month_too_early"       : "カードの来月分は、本日12:10以降にお申し込みいただけます。",
-        "card_member_auto_renew"          : "カードの月謝会員の方は、毎月1日に自動でお支払いされます（来月分を別にお支払いいただく必要はありません）。\nプランの変更・停止は「プラン変更」ボタン、または公式LINEへご連絡ください。",
-        // ★月謝の重複防止（2026-12）
-        "subscription_check_failed"       : "ただいま月謝のご契約を確認できませんでした。\n二重のお支払いを防ぐため、しばらくしてからもう一度お試しください。",
-      };
-      // ★ codeがstripe_create_session_failedで始まる場合、Stripeの生エラーも補足表示
-      const baseCode = code ? code.split(':')[0].trim() : '';
-
-      // ★ このスマホが会員と未紐付けの系統 → トーストではなく登録方法を案内するポップアップ
-      const LINK_REQUIRED_CODES = {
-        member_bound_to_other_line: true,
-        member_linked_to_other_line: true,
-        phone_required_for_first_checkout: true,
-        phone_mismatch: true,
-        access_denied: true
-      };
-      if (LINK_REQUIRED_CODES[baseCode]) {
-        showLinkRequiredGuide_();
-        const handled = new Error(code);
-        handled._shown = true;
-        throw handled;
-      }
-
-      const friendlyMsg = msgMap[baseCode] || msgMap[code] || msgMap[res && res.message] || "決済ページの作成に失敗しました。しばらくしてから再試行してください。";
-      // ★ Stripeエラーの詳細をコンソールに出力（デバッグ用）
-      if (baseCode === 'stripe_create_session_failed') {
-        console.error('[startPay] Stripe error:', code, res);
-      }
-      showToast(friendlyMsg, (baseCode === "card_member_auto_renew" || baseCode === "card_next_month_too_early") ? "warn" : "bad");
-      // ★バグ修正: 表示済みフラグを付けて throw（catch 側で汎用メッセージに上書きされないように）
-      const shownErr = new Error(code || "create_checkout failed");
-      shownErr._shown = true;
-      throw shownErr;
-    }
-
-    setPill("ok","Stripeへ移動");
-    location.href = res.url;
-
-  }catch(e){
-    setPill("bad","エラー");
-    // ★バグ修正: 既に日本語メッセージ／案内ポップアップを出した場合は上書きしない
-    if (!(e && e._shown)) {
-      showToast("決済ページの作成に失敗しました。しばらくしてから再試行してください。");
-    }
-    setButtonsEnabled(true);
-
-    if (btn){
-      btn.innerHTML = original;
-      btn.disabled = false;
-    }
-  }finally{
-    hideOverlay(); // ★ ローディング解除
-    paying = false;
-  }
-}
-/** ★ 月謝の重複防止（2026-12）：flow = 'plan'（プラン変更の画面へ直接）／'card'（カードの変更へ直接）／''（ふつう） */
-function openPortalFlow_(flow){
-  return onClickPortal_(null, flow || '');
-}
-
-async function onClickPortal_(ev, flow){
-  flow = (typeof flow === 'string') ? flow : '';
-  showOverlay();
-  // ★バグ修正: 従来は失敗時にローディングが消えず「読み込み中」のまま固まっていた
-  //   （エラートーストもローディングの裏に隠れて見えなかった）。遷移する時だけ残す。
-  let redirecting = false;
-  try {
-    hideToast();
-
-    const mid = String(getParam_('member_id') || getParam_('memberId') || memberId || '').trim();
-    if (!mid) {
-      showToast('会員情報が確定していません。画面を再読み込みしてやり直してください。', 'bad');
+  // ====== お名前検索モーダル ボタン制御 ======
+  $("nameModalCancel").onclick = () => {
+    hideNameModal();
+    showPhoneModal();  // 電話番号入力に戻る
+  };
+  $("nameModalOk").onclick = async () => {
+    const q = String($("nameModalInput").value || "").trim();
+    if (q.replace(/[\s\u3000]/g, "").length < 2) {
+      showNameModalError_("お名前は2文字以上で入力してください。");
       return;
     }
+    $("nameModalOk").disabled = true;
+    $("nameModalOk").textContent = "検索中…";
+    try {
+      const url =
+        `${API_URL}?api=member_name_lookup` +
+        `&token=${encodeURIComponent(API_TOKEN)}` +
+        `&q=${encodeURIComponent(q)}`;
+      const r = await jsonp(url);
 
-    if (!lineUserId) {
-      showToast('LINE認証が取得できていません。LINEアプリを再起動してやり直してください。', 'bad');
-      return;
-    }
-
-    // ★SoL Payの他APIと同じ方式：GAS_EXEC + token=API_TOKEN_PAY
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set('api', 'create_portal');
-    url.searchParams.set('token', API_TOKEN_PAY);
-    url.searchParams.set('member_id', mid);
-    url.searchParams.set('userId', lineUserId);
-    if (flow) url.searchParams.set('flow', flow);
-
-    // ボタン連打防止（任意）
-    const btn = document.getElementById('btnPortal');
-    const old = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = '起動中…'; }
-
-    const r = await jsonp(url.toString());
-
-    if (btn) { btn.disabled = false; btn.textContent = old || 'プラン変更（契約中の方）'; }
-
-    if (!r || r.status !== 'success' || !r.url) {
-      // ★ 権限（お支払い手続きをした端末のみ）で拒否された場合は理由と対処を案内
-      if (r && r.message === 'portal_access_denied') {
-        // ★仕様変更: 照合済み端末はポータル可 → 未照合ならその場で電話番号照合して続行
-        openVerifyPhone_({ reason: 'portal', onVerified: () => onClickPortal_(null, flow) });
-        return;
-      }
-      // ★ 月末18:00〜1日15:00 はプラン変更を止めている（月謝の重複防止 2026-12）
-      if (r && r.code === 'portal_closed') {
-        openGuide_({
-          icon: "🕕", iconWarn: true,
-          title: "受付期間外です",
-          html: `<p>${escapeHtml(r.reopen_text || '1日 15:00')}以降にお手続きください。</p>
-                 <p class="guideNote">毎月、月末日17:55〜1日15:00 はプラン変更を止めています（1日の引き落としの準備のため）。カードの変更・請求書はいつでも見られます。</p>`,
-          buttons: [
-            { label: "カードを変更する", kind: "ghost", onClick: () => confirmCardChange_(false) },
-            { label: "閉じる", kind: "text" }
-          ]
+      if (r && r.status === "need_member_select" && Array.isArray(r.candidates) && r.candidates.length) {
+        hideNameModal();
+        openLinkSelect(r.candidates, {
+          title: "会員選択",
+          text: "該当する会員を選択してください。"
         });
         return;
       }
-      showToast('プラン変更ページの起動に失敗しました。しばらくしてから再試行してください。', 'bad');
-      return;
-    }
-
-    redirecting = true;
-    location.href = String(r.url);
-
-  } catch (e) {
-    const btn = document.getElementById('btnPortal');
-    if (btn) { btn.disabled = false; btn.textContent = 'プラン変更（契約中の方）'; }
-    showToast('プラン変更ページの起動に失敗しました。LINEアプリを再起動してやり直してください。', 'bad');
-  } finally {
-    if (!redirecting) hideOverlay();
-  }
-}
-
-
-/** ==========================
- *  契約中の表示（月謝の重複防止 2026-12）
- *  ========================== */
-async function loadContractStatus_(){
-  const box = document.getElementById('contractCard');
-  if (!box || !memberId || !lineUserId) return;
-  try {
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set('api', 'get_contract_status');
-    url.searchParams.set('token', API_TOKEN_PAY);
-    url.searchParams.set('member_id', memberId);
-    url.searchParams.set('lineUserId', lineUserId);
-    const r = await jsonp(url.toString());
-    renderContractCard_(r && r.status === 'success' ? r : null);
-  } catch (e) {
-    renderContractCard_(null);
-  }
-}
-
-function renderContractCard_(r){
-  const box = document.getElementById('contractCard');
-  if (!box) return;
-  if (!r || !r.state || r.state === 'none') { box.style.display = 'none'; box.innerHTML = ''; return; }
-  const plan = escapeHtml(r.plan_label || '月謝プラン');
-  let cls = 'contractCard';
-  let html = '';
-  if (r.state === 'payment_issue') {
-    cls += ' warn';
-    html = `<div class="contractPlan">契約中：${plan}</div>
-      <div class="contractNote warn">お支払いが確認できていません（カードの期限切れなど）。カードを更新してください。</div>
-      <div class="contractActions"><button class="btn" type="button" onclick="confirmCardChange_(true)">カードを更新する</button></div>`;
-  } else if (r.state === 'paused') {
-    cls += ' paused';
-    html = `<div class="contractPlan">休会中：${plan}</div>
-      <div class="contractNote">レッスンを再開するときは、下のプランからお申し込みください。</div>`;
-  } else {
-    const notes = [];
-    if (r.starts_month) notes.push(`${Number(r.starts_month)}月分からのお申し込みです。`);
-    if (r.next_plan_label) notes.push(`${r.next_from_month ? Number(r.next_from_month) + '月1日' : '翌月'}から ${escapeHtml(r.next_plan_label)} に変わります。`);
-    if (r.ends_text) notes.push(`${escapeHtml(r.ends_text)} で終了の予定です。`);
-    const noteHtml = notes.map(n => `<div class="contractNote">${n}</div>`).join('');
-    // ★ 2026-12 YUU：押すたびに「この先どうなるか」の案内ポップアップを出す（プラン変更・カードの変更・休会退会）
-    const leaveLink = `<button class="contractLink" type="button" onclick="showLeaveGuide_()">休会・退会したいとき</button>`;
-    const act = (r.portal_open === false)
-      ? `<div class="contractNote warn">プラン変更は受付期間外です。${escapeHtml(r.reopen_text || '1日 15:00')}以降にお手続きください。</div>
-         <div class="contractActions"><button class="btn secondary" type="button" onclick="confirmCardChange_(false)">カードを変更する</button>${leaveLink}</div>`
-      : `<div class="contractActions"><button class="btn" type="button" onclick="confirmPlanChange_()">プランを変更する</button>
-         <button class="btn secondary" type="button" onclick="confirmCardChange_(false)">カードを変更する</button>${leaveLink}</div>`;
-    html = `<div class="contractPlan">契約中：${plan}</div>${noteHtml}${act}`;
-  }
-  box.className = cls;
-  box.innerHTML = html;
-  box.style.display = 'block';
-}
-
-/** 月謝を申し込もうとしたが、もう契約中・支払い失敗中だったとき */
-function showSubscribedGuide_(res){
-  res = res || {};
-  const plan = escapeHtml(res.plan_label || '月謝プラン');
-  if (res.code === 'subscription_payment_issue') {
-    openGuide_({
-      icon: "💳", iconWarn: true,
-      title: "月謝のお支払いが\n確認できていません",
-      html: `<p>契約中：<b>${plan}</b></p>
-             <p>カードの期限切れなどで、月謝のお支払いができていません。新しく申し込むと二重のお支払いになるため、カードを更新してください。</p>`,
-      buttons: [
-        { label: "カードを更新する", onClick: () => confirmCardChange_(true) },
-        { label: "閉じる", kind: "text" }
-      ]
-    });
-    return;
-  }
-  const starts = res.starts_month ? `<p class="guideNote">${Number(res.starts_month)}月分からのお申し込みが済んでいます。</p>` : '';
-  if (res.portal_open === false) {
-    openGuide_({
-      icon: "✅",
-      title: "すでに月謝のお支払いが\n登録されています",
-      html: `<p>契約中：<b>${plan}</b></p>${starts}
-             <p>プラン変更は受付期間外です。${escapeHtml(res.reopen_text || '1日 15:00')}以降にお手続きください。</p>`,
-      buttons: [{ label: "閉じる", kind: "ghost" }]
-    });
-    return;
-  }
-  openGuide_({
-    icon: "✅",
-    title: "すでに月謝のお支払いが\n登録されています",
-    html: `<p>契約中：<b>${plan}</b></p>${starts}
-           <p>プランを変えるときは「プランを変更する」からお手続きください（新しく申し込むと二重のお支払いになります）。</p>`,
-    buttons: [
-      { label: "プランを変更する", onClick: () => confirmPlanChange_() },
-      { label: "閉じる", kind: "text" }
-    ]
-  });
-}
-
-/** ★ 2026-12 YUU：プラン変更の前の案内（この先の画面で何をするか） */
-function confirmPlanChange_(){
-  openGuide_({
-    icon: "🔄",
-    title: "プラン変更のながれ",
-    html: `<ol class="guideSteps">
-             <li>次の画面で、変えたいプランの<b>「選択」</b>を押す
-               <small>「選択済み」が今のプランです。</small>
-             </li>
-             <li>金額を確かめて、<b>「続行」</b>を押すと完了です</li>
-           </ol>
-           <p>新しいプランは<b>翌月1日から</b>です。今月は今のプランのままご利用いただけます。</p>
-           <p class="guideNote">今月すぐ回数を増やしたいときは、プラン一覧の「当月アップグレード」をお使いください。<br>
-             毎月、月末日17:55〜1日15:00 はプラン変更を受け付けていません。</p>`,
-    buttons: [
-      { label: "プラン変更の画面へ進む", onClick: () => { closeGuide_(); openPortalFlow_('plan'); } },
-      { label: "やめる", kind: "text" }
-    ]
-  });
-}
-
-/** ★ 2026-12 YUU：カードの変更の前の案内。failing=true は支払い失敗中の人 */
-function confirmCardChange_(failing){
-  openGuide_({
-    icon: "💳", iconWarn: failing === true,
-    title: failing === true ? "カードの更新のながれ" : "カードの変更のながれ",
-    html: `<ol class="guideSteps">
-             <li>次の画面で、新しいカードの<b>番号・有効期限・セキュリティコード</b>を入れる
-               <small>カードの裏面などに書いてある3〜4けたの数字がセキュリティコードです。</small>
-             </li>
-             <li>画面の下のボタンを押すと完了です
-               <small>次のお支払い（毎月1日）から、新しいカードで引き落とされます。</small>
-             </li>
-           </ol>
-           <p class="guideNote">カードの情報は Stripe（安全な決済サービス）に直接送られ、SoL には保存されません。<br>
-             終わったら、画面の「戻る」から SoL Pay に戻れます。</p>`,
-    buttons: [
-      { label: failing === true ? "カードの更新へ進む" : "カードの変更へ進む", onClick: () => { closeGuide_(); openPortalFlow_('card'); } },
-      { label: "やめる", kind: "text" }
-    ]
-  });
-}
-
-/** ★ 2026-12 YUU：休会・退会したいとき（SoL Pay からは止められない → 申請フォームへ） */
-function showLeaveGuide_(){
-  const hasForm = !!String(LEAVE_FORM_URL || '').trim();
-  openGuide_({
-    icon: "📝",
-    title: "休会・退会のお手続き",
-    html: `<p>休会・退会は、この画面からはできません。<b>申請フォーム</b>からお申し込みください。</p>
-           <ol class="guideSteps">
-             <li>締め切りは、休会・退会したい月の<b>前の月の末日18:00</b>です
-               <small>例：1月から休会 → 12月31日18:00までに申請</small>
-             </li>
-             <li>申請が済むと、その月から月謝の引き落としが止まります</li>
-           </ol>
-           <p class="guideNote">休会のあとレッスンを再開するときは、SoL Pay のプランからお申し込みください。${hasForm ? '' : '<br>申請フォームが分からないときは、公式LINEへお問い合わせください。'}</p>`,
-    buttons: hasForm
-      ? [
-          { label: "申請フォームを開く", onClick: () => { closeGuide_(); openLeaveForm_(); } },
-          { label: "閉じる", kind: "text" }
-        ]
-      : [{ label: "閉じる", kind: "ghost" }]
-  });
-}
-
-function openLeaveForm_(){
-  const url = String(LEAVE_FORM_URL || '').trim();
-  if (!url) return;
-  try {
-    if (window.liff && liff.isInClient && liff.isInClient()) { liff.openWindow({ url, external: false }); return; }
-  } catch (_) {}
-  location.href = url;
-}
-
-/** ==========================
- *  ローディングオーバーレイ
- *  ========================== */
-function showOverlay() {
-  const el = document.getElementById('solOverlay');
-  if (el) el.classList.add('active');
-}
-function hideOverlay() {
-  const el = document.getElementById('solOverlay');
-  if (el) el.classList.remove('active');
-}
-
-/** ==========================
- *  決済履歴
- *  ========================== */
-function openPaymentHistory() {
-  const modal = document.getElementById('historyModal');
-  const body  = document.getElementById('historyBody');
-  if (!modal || !body) return;
-  modal.style.display = 'flex';
-  document.body.style.overflow = 'hidden';
-  body.innerHTML = '<div class="historyLoading">読み込み中…</div>';
-  loadPaymentHistory_();
-}
-
-function closePaymentHistory() {
-  const modal = document.getElementById('historyModal');
-  if (modal) modal.style.display = 'none';
-  document.body.style.overflow = '';
-}
-
-function onHistoryModalBgClick(e) {
-  if (e.target === document.getElementById('historyModal')) closePaymentHistory();
-}
-
-async function loadPaymentHistory_() {
-  const body = document.getElementById('historyBody');
-  try {
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set('api', 'get_payment_history');
-    url.searchParams.set('token', API_TOKEN_PAY);
-    url.searchParams.set('lineUserId', lineUserId);
-    url.searchParams.set('member_id', memberId);
-
-    const res = await jsonp(url.toString());
-    if (!res || res.status !== 'success' || !Array.isArray(res.payments)) {
-      const m = String((res && res.message) || '');
-      if (m === 'member_bound_to_other_line' || m === 'access_denied') {
-        body.innerHTML = '<div class="historyEmpty">このスマホはまだこの会員と照合できていないため、履歴を表示できません。<br>画面を閉じて、会員登録時の電話番号で照合してください。</div>';
+      if (r && r.status === "not_found") {
+        showNameModalError_("該当する会員が見つかりませんでした。表記を変えて再検索するか、受付へお越しください。");
         return;
       }
-      body.innerHTML = '<div class="historyEmpty">履歴を取得できませんでした。</div>';
-      return;
+      showNameModalError_((r && r.message) ? r.message : "検索に失敗しました。受付へお越しください。");
+    } catch (e) {
+      showNameModalError_("通信に失敗しました。電波の良い場所で再度お試しください。");
+    } finally {
+      $("nameModalOk").disabled = false;
+      $("nameModalOk").textContent = "この名前で検索する";
     }
-    if (res.payments.length === 0) {
-      body.innerHTML = '<div class="historyEmpty">決済履歴がありません。</div>';
-      return;
-    }
+  };
+  $("nameModalInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("nameModalOk").click(); }
+  });
+  $("nameModalInput").addEventListener("input", () => hideNameModalError_());
 
-    body.innerHTML = res.payments.map((p, i) => {
-      const name   = buildItemName_(p);
-      const amount = p.amount != null ? '¥' + Number(p.amount).toLocaleString() : '—';
-      const date   = buildDateLabel_(p);
-      const method = buildMethodLabel_(p.method);
-      const rcptId = 'rcpt_' + i;
+  // ==========================================================
+  // ★ 別ルート導線（電話番号がわからない・一致しない家族向け）
+  // ==========================================================
+  $("phoneAltName").onclick = () => { openNameModal(); };
+  $("phoneAltCode").onclick = () => { openCodeModal(); };
+  $("nameAltCode").onclick  = () => { hideNameModal(); openCodeModal(); };
 
-      const receiptHtml = p.has_receipt
-        ? `<button class="receiptBtn" id="${rcptId}" onclick="fetchReceipt_(this,'${escapeAttr_(p.session_id)}')">領収書</button>`
-        : '';
+  // ==========================================================
+  // ★ 家族の認証コードモーダル
+  //   redeem_family_invite → member_line_links に attendance で登録 → そのまま自動チェックイン
+  // ==========================================================
+  let CODE_IN_FLIGHT = false;
 
-      return `<div class="historyItem">
-        <div class="historyItemTop">
-          <div class="historyItemName">${escapeHtml(name)}</div>
-          <div class="historyItemAmount">${escapeHtml(amount)}</div>
-        </div>
-        <div class="historyItemMeta">
-          <span class="historyItemDate">${escapeHtml(date)}</span>
-          <span class="historyItemMethod">${escapeHtml(method)}</span>
-          ${receiptHtml}
-        </div>
-      </div>`;
-    }).join('');
-  } catch(e) {
-    body.innerHTML = '<div class="historyEmpty">エラーが発生しました。</div>';
+  function openCodeModal(){
+    hidePhoneModal();
+    hideNameModal();
+    $("codeModalInput").value = "";
+    hideCodeModalError_();
+    $("codeModal").classList.add("show");
+    setTimeout(() => { try { $("codeModalInput").focus(); } catch(_) {} }, 180);
   }
-}
+  function hideCodeModal(){
+    $("codeModal").classList.remove("show");
+    hideCodeModalError_();
+  }
+  function showCodeModalError_(msg){
+    const el = $("codeModalErrorText");
+    if (el) { el.textContent = msg || "認証コードを確認してください。"; el.classList.add("show"); }
+    $("codeModalField").classList.add("error");
+  }
+  function hideCodeModalError_(){
+    const el = $("codeModalErrorText");
+    if (el) el.classList.remove("show");
+    $("codeModalField").classList.remove("error");
+  }
 
-async function fetchReceipt_(btn, sessionId) {
-  btn.disabled = true;
-  btn.textContent = '取得中…';
-  showOverlay(); // ★ ローディング表示
-  try {
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set('api', 'get_receipt_url');
-    url.searchParams.set('token', API_TOKEN_PAY);
-    url.searchParams.set('lineUserId', lineUserId);
-    url.searchParams.set('member_id', memberId);
-    url.searchParams.set('sessionId', sessionId);
+  $("codeModalCancel").onclick = () => {
+    hideCodeModal();
+    showPhoneModal();
+  };
+  $("codeModalInput").addEventListener("input", () => {
+    const el = $("codeModalInput");
+    el.value = String(el.value || "")
+      .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .replace(/[^\d]/g, "")
+      .slice(0, 6);
+    hideCodeModalError_();
+  });
+  $("codeModalInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); $("codeModalOk").click(); }
+  });
+  $("codeModal").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "codeModal") $("codeModalCancel").click();
+  });
 
-    const res = await jsonp(url.toString());
-    // デバッグ用（GASのレスポンスをコンソールで確認できる）
-    console.log('[receipt] response:', JSON.stringify(res));
-    if (res && res.status === 'success') {
-      // PDF優先、なければWeb領収書
-      const target = res.pdf_url || res.receipt_url;
-      if (target) {
-        // LIFFブラウザ（LINE内タブ）では window.open がブロックされるため
-        // liff.openWindow を使う（外部ブラウザで開く）
-        hideOverlay();
-        if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) {
-          liff.openWindow({ url: target, external: true });
-        } else {
-          window.open(target, '_blank', 'noopener');
-        }
-        btn.textContent = '領収書';
-        btn.disabled = false;
+  $("codeModalOk").onclick = async () => {
+    if (CODE_IN_FLIGHT) return;
+    const code = String($("codeModalInput").value || "").replace(/[^\d]/g, "");
+    if (!/^\d{6}$/.test(code)) {
+      showCodeModalError_("認証コードは6桁の数字です。");
+      return;
+    }
+    if (!LINE_USER_ID) {
+      showCodeModalError_("LINE情報を取得できていません。ページを開き直してください。");
+      return;
+    }
+
+    CODE_IN_FLIGHT = true;
+    $("codeModalOk").disabled = true;
+    $("codeModalOk").textContent = "確認中…";
+    try {
+      const url =
+        `${API_URL}?api=redeem_family_invite` +
+        `&token=${encodeURIComponent(API_TOKEN)}` +
+        `&userId=${encodeURIComponent(LINE_USER_ID)}` +
+        `&code=${encodeURIComponent(code)}`;
+      const r = await jsonp(url);
+
+      if (r && r.status === "success" && r.member_id) {
+        const mid  = String(r.member_id).trim();
+        const name = String(r.member_name || "").trim();
+        hideCodeModal();
+
+        // 電話番号経路の状態をリセットし、登録された会員でチェックインを続行
+        $("phoneInput").value = "";
+        PENDING_CONFIRM = false;
+        PENDING_ROW_INDEX = 0;
+        TARGET_MEMBER_ID = mid;
+        CHECKIN_REQ_ID = newReqId_();
+        updateTargetDisplay_(name, "", mid);
+
+        showPayModal(
+          "照合が完了しました",
+          (name ? `${name} さんの` : "") +
+          "会員として、このスマホでもチェックインとSoL Pay（プラン変更を含む）が使えるようになりました。\n\nOKを押すとチェックインを続けます。",
+          () => runAutoCheckin()
+        );
         return;
       }
+      showCodeModalError_((r && r.message) ? String(r.message) : "登録に失敗しました。時間をおいて再度お試しください。");
+    } catch (e) {
+      showCodeModalError_("通信に失敗しました。電波の良い場所で再度お試しください。");
+    } finally {
+      CODE_IN_FLIGHT = false;
+      $("codeModalOk").disabled = false;
+      $("codeModalOk").textContent = "このコードで照合する";
     }
-    // エラー詳細をコンソールに出す
-    console.warn('[receipt] failed:', res && res.status, res && (res.message || res.debug));
-    hideOverlay();
-    showToast('領収書を取得できませんでした。しばらくして再試行してください。', 'warn');
-    btn.textContent = '領収書';
-    btn.disabled = false;
-  } catch(e) {
-    hideOverlay();
-    btn.textContent = '領収書';
-    btn.disabled = false;
-  }
-}
-
-// ---- ヘルパー ----
-function buildItemName_(p) {
-  if (p.item_name) return p.item_name;
-  const methodMap = {
-    'stripe_subscription_initial': '月謝（初回）',
-    'stripe_subscription_renewal': '月謝（継続）',
-    'stripe_monthly_manual':       '月謝（振込）',
-    'stripe_onetime':              '単発商品',
-    'stripe_payment':              '決済',
-    'cash':                        '現金支払い',
   };
-  const base = methodMap[p.method] || p.method || '—';
-  const ym = p.yyyymm || '';
-  if (ym.length === 6) return base + '（' + ym.slice(0,4) + '年' + ym.slice(4) + '月）';
-  return base;
-}
 
-function buildDateLabel_(p) {
-  if (p.paid_at) {
-    const d = new Date(p.paid_at);
-    if (!isNaN(d.getTime())) {
-      return d.toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric' });
+  // ==========================================================
+  // 表示系ユーティリティ
+  // ==========================================================
+  function showBanner(text, type){
+    const el = $("banner");
+    el.className = "banner show" + (type ? " " + type : "");
+    el.textContent = text;
+  }
+  function hideBanner(){
+    const el = $("banner");
+    el.className = "banner";
+    el.textContent = "";
+  }
+
+  function showMiniLoading(text){
+    $("miniLoadingText").textContent = text || "同期中…";
+    $("miniLoading").style.display = "flex";
+    setOverlayLabel_(text || "");   // ★修正K: 幕の上にも同じ文言を出す
+  }
+  function hideMiniLoading(){
+    $("miniLoading").style.display = "none";
+    setOverlayLabel_("");   // ★修正K
+  }
+
+  function showRetryButton_(msg){
+    if (msg) showBanner(msg, "info");
+    $("checkinBtn").style.display = "block";
+    hideOverlay();
+    hideMiniLoading();
+  }
+  function hideRetryButton_(){
+    $("checkinBtn").style.display = "none";
+  }
+
+  function jsonp(url, timeoutMs){
+    return new Promise((resolve, reject) => {
+      const cb = "cb_" + Math.random().toString(36).slice(2);
+      const script = document.createElement("script");
+      const timer = setTimeout(() => {
+        cleanup();
+        reject(new Error("JSONP timeout"));
+      }, Number(timeoutMs) > 0 ? Number(timeoutMs) : JSONP_TIMEOUT_MS);   // ★修正K: 呼び出しごとに指定可
+
+      function cleanup(){
+        clearTimeout(timer);
+        window[cb] = function(){}; // no-op（タイムアウト後の遅延レスポンスでReferenceErrorが出るのを防ぐ）
+        if (script && script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      window[cb] = (data) => { cleanup(); resolve(data); };
+
+      const sep = url.includes("?") ? "&" : "?";
+      script.src = url + sep + "callback=" + cb;
+      script.onerror = () => { cleanup(); reject(new Error("JSONP load error")); };
+      document.body.appendChild(script);
+    });
+  }
+
+  // ==========================================================
+  // ★B案：連携コードを発行して、ユーザー本人に送信（webhookで送信用IDと紐付け）
+  // ==========================================================
+  async function issueLinkCodeAndSend_(phone){
+    phone = normalizePhone(phone);
+    if (!phone) return { ok:false, reason:'no_phone' };
+
+    const key = `sol_linkcode_sent_${phone}`;
+    if (localStorage.getItem(key) === "1") {
+      return { ok:true, skipped:true, reason:'already_sent' };
     }
+
+    if (!liff.isInClient()) {
+      return { ok:false, reason:'not_in_client' };
+    }
+
+    const url =
+      `${API_URL}?api=issue_link_code` +
+      `&token=${encodeURIComponent(API_TOKEN)}` +
+      `&phone=${encodeURIComponent(phone)}` +
+      `&userId=${encodeURIComponent(LINE_USER_ID)}`;
+
+    const r = await jsonp(url);
+
+    if (!r) return { ok:false, reason:'issue_failed_no_response' };
+    if (r.status !== "success" || !r.code) {
+      return { ok:false, reason:'issue_failed_bad_response', raw:r };
+    }
+
+    const code = String(r.code).trim();
+    try {
+      await liff.sendMessages([{ type:"text", text:`SoL連携コード:${code}` }]);
+    } catch (e) {
+      return { ok:false, reason:'sendMessages_failed', error: String(e && e.message ? e.message : e), code };
+    }
+
+    localStorage.setItem(key, "1");
+    return { ok:true, code, expires_at: r.expires_at || "" };
   }
-  if (p.yyyymm && p.yyyymm.length === 6) {
-    return p.yyyymm.slice(0,4) + '年' + p.yyyymm.slice(4) + '月';
+
+  function normalizePhone(s){
+    return String(s || "").replace(/[^\d]/g, "");
   }
-  return '—';
-}
 
-function buildMethodLabel_(method) {
-  const map = {
-    'stripe_subscription_initial': 'カード/Apple Pay',
-    'stripe_subscription_renewal': '定期課金',
-    'stripe_monthly_manual':       '振込・コンビニ',
-    'stripe_onetime':              'カード/Apple Pay',
-    'stripe_payment':              'カード/Apple Pay',
-    'cash':                        '現金',
-  };
-  return map[method] || method || '';
-}
+  // ===== JST helpers =====
+  function getJstNow_(){
+    const now = new Date();
+    const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+    return new Date(utc + 9 * 60 * 60000);
+  }
+  function getJstWeekdayJa_(){
+    const d = getJstNow_();
+    const map = ["日","月","火","水","木","金","土"];
+    return map[d.getDay()];
+  }
+  function formatJstYmdHm_(){
+    const d = getJstNow_();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function formatJstYmdCompact_(){
+    const d = getJstNow_();
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+  }
 
-function escapeAttr_(s) {
-  return String(s).replace(/'/g, "\'");
-}
+  // ===== done cache（表示用。真の重複判定はサーバー側） =====
+  function currentCheckinMemberKey_() {
+    return TARGET_MEMBER_ID || LINE_USER_ID;
+  }
+  function doneKeyToday_(){
+    const mk = currentCheckinMemberKey_();
+    return DONE_CACHE_PREFIX + formatJstYmdCompact_() + (mk ? "_" + mk : "");
+  }
+  function markDoneToday_(classId){
+    try{
+      const raw = localStorage.getItem(doneKeyToday_());
+      const arr = raw ? JSON.parse(raw) : [];
+      const list = Array.isArray(arr) ? arr.map(String) : [];
+      list.push(String(classId));
+      localStorage.setItem(doneKeyToday_(), JSON.stringify(Array.from(new Set(list))));
+    }catch(e){}
+  }
 
-/** ==========================
- *  タブ切り替え（月謝選択）
- *  ========================== */
-function switchToOtherMember() {
-  // member_id をURLから除去して再読み込み → boot が電話番号入力に戻る
-  const u = new URL(location.href);
-  u.searchParams.delete('member_id');
-  u.searchParams.delete('memberId');
-  u.searchParams.set('switch', '1'); // ★自動会員選択をスキップし電話番号入力を強制表示
-  location.replace(u.toString());
-}
+  // ===== Dev Reset（フッター長押しで表示） =====
+  function clearDoneToday_(){
+    try{ localStorage.removeItem(doneKeyToday_()); }catch(e){}
+  }
+  function wireDevReset_(){
+    const btn = $("devResetBtn");
+    if (!btn) return;
 
-function switchPlanTab(tab) {
-  const isCard    = (tab === 'card');
-  const isManual  = (tab === 'manual');
-  const isUpgrade = (tab === 'upgrade');
-  document.getElementById('planPanelCard').style.display    = isCard    ? '' : 'none';
-  document.getElementById('planPanelManual').style.display  = isManual  ? '' : 'none';
-  document.getElementById('planPanelUpgrade').style.display = isUpgrade ? '' : 'none';
-  document.getElementById('tabCard').classList.toggle('active', isCard);
-  document.getElementById('tabManual').classList.toggle('active', isManual);
-  document.getElementById('tabUpgrade').classList.toggle('active', isUpgrade);
-}
+    let pressTimer = null;
+    const showBtn = () => { btn.style.display = "block"; };
 
-/** ==========================================================
- *  ★★ 案内ポップアップ（共通）
- *  openGuide_({ icon, iconWarn, title, html, buttons:[{label, kind, onClick}] })
- *   kind: 省略=メイン / "ghost"=サブ / "text"=閉じる系
- *   onClick 省略時はポップアップを閉じるだけ
- *  ========================================================== */
-function openGuide_(opt){
-  opt = opt || {};
-  hideToast();
-  const modal   = document.getElementById("guideModal");
-  const iconEl  = document.getElementById("guideIcon");
-  const titleEl = document.getElementById("guideTitle");
-  const bodyEl  = document.getElementById("guideBody");
-  const actEl   = document.getElementById("guideActions");
-  if (!modal) return;
-
-  iconEl.textContent = opt.icon || "📱";
-  iconEl.classList.toggle("warn", opt.iconWarn === true);
-  titleEl.textContent = opt.title || "";
-  bodyEl.innerHTML = opt.html || "";
-
-  actEl.innerHTML = "";
-  (opt.buttons || [{ label: "閉じる" }]).forEach(b => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "guideBtn" + (b.kind ? " " + b.kind : "");
-    btn.textContent = b.label;
-    if (b.id) btn.id = b.id;
-    if (b.hidden) btn.style.display = "none";
-    btn.onclick = () => {
-      if (typeof b.onClick === "function") b.onClick(btn);
-      else closeGuide_();
+    const startPress = () => {
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = setTimeout(showBtn, 700);
     };
-    actEl.appendChild(btn);
-  });
+    const endPress = () => {
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = null;
+    };
 
-  modal.classList.add("show");
-  const card = modal.querySelector(".guideCard");
-  if (card) card.scrollTop = 0;
-}
+    const footer = document.querySelector(".footer");
+    if (footer){
+      footer.addEventListener("touchstart", startPress, { passive:true });
+      footer.addEventListener("touchend", endPress);
+      footer.addEventListener("touchcancel", endPress);
 
-function closeGuide_(){
-  const modal = document.getElementById("guideModal");
-  if (modal) modal.classList.remove("show");
-}
+      footer.addEventListener("mousedown", startPress);
+      footer.addEventListener("mouseup", endPress);
+      footer.addEventListener("mouseleave", endPress);
+    }
 
-function normalizePhoneInput_(v){
-  // 全角数字 → 半角、数字以外は除去
-  return String(v || "")
-    .replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-    .replace(/[^\d]/g, "");
-}
-
-/** GAS側 normalizePhone_ と同じ補正（+81 → 0 ／ 先頭0落ち10桁 → 0補完） */
-function normalizeJpPhone_(v){
-  let ph = normalizePhoneInput_(v);
-  if (ph.startsWith("81") && ph.length >= 11) ph = "0" + ph.slice(2);
-  if (ph.length === 10 && !ph.startsWith("0")) ph = "0" + ph;
-  return ph;
-}
-
-function focusPhoneInput_(){
-  const area = document.getElementById("phoneLinkArea");
-  if (area) {
-    area.style.display = "block";
-    try { area.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(_) {}
-  }
-  setTimeout(() => {
-    const inp = document.getElementById("linkPhoneInput");
-    if (inp) { try { inp.focus(); inp.select && inp.select(); } catch(_) {} }
-  }, 250);
-}
-
-/** 電話番号で照合できなかった後にだけ、認証コードの導線を出す */
-function revealCodeRoute_(){
-  const alt = document.getElementById("phoneLinkAlt");
-  if (alt) alt.style.display = "block";
-}
-
-function formatHm_(iso){
-  try {
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return "";
-    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
-  } catch(_) { return ""; }
-}
-
-/** 認証コードの入手方法（共通文言） */
-const CODE_HOWTO_HTML_ =
-  `すでに照合済みのご家族のスマホで SoL Pay を開き「👨‍👩‍👧 家族のスマホを追加」を押すと、6桁の認証コードが表示されます（30分間有効・1回のみ）。`;
-
-/** 初回（このLINEに紐付く会員が無い）案内：まずは電話番号 */
-function showFirstTimeGuide_(){
-  openGuide_({
-    icon: "👋",
-    title: "はじめてのご利用ですね",
-    html: `<p>このスマホ（LINE）は、まだ会員情報と照合されていません。<br>
-           <b>会員登録時の電話番号</b>を入力して照合してください（初回のみ）。</p>
-           <p class="guideNote">お子さまの会員は、保護者様の番号で登録されている場合があります。<br>
-           照合が済むと、次回からは自動で会員が表示されます。</p>`,
-    buttons: [
-      { label: "電話番号を入力する", onClick: () => { closeGuide_(); focusPhoneInput_(); } }
-    ]
-  });
-}
-
-/** 電話番号に一致する会員が無いとき：入れ直し or 認証コード */
-function showPhoneNotFoundGuide_(phone){
-  revealCodeRoute_();
-  openGuide_({
-    icon: "🔍", iconWarn: true,
-    title: "会員が見つかりませんでした",
-    html: `<p>入力された番号 <b>${escapeHtml(phone)}</b> では、会員情報が見つかりませんでした。</p>
-           <ol class="guideSteps">
-             <li><b>会員登録時の電話番号</b>で入力し直す
-               <small>お子さまの会員は、保護者様の番号（緊急連絡先）で登録されている場合があります。</small>
-             </li>
-             <li>それでも照合できない場合は<b>「認証コード」</b>で照合
-               <small>${CODE_HOWTO_HTML_}</small>
-             </li>
-             <li>どちらも難しい場合は、スタッフ・受付にお声がけください。</li>
-           </ol>`,
-    buttons: [
-      { label: "番号を入力し直す", onClick: () => { closeGuide_(); focusPhoneInput_(); } },
-      { label: "🔑 認証コードで照合する", kind: "ghost", onClick: () => openRedeemCode_() },
-      { label: "閉じる", kind: "text" }
-    ]
-  });
-}
-
-/** 決済時：このスマホが会員と未照合 → 電話番号で照合へ */
-function showLinkRequiredGuide_(){
-  const nameEl = document.getElementById("memberNameText");
-  const name = nameEl ? String(nameEl.textContent || "").trim() : "";
-  const who = name ? `「${escapeHtml(name)}」さんの` : "この";
-  openGuide_({
-    icon: "🔗", iconWarn: true,
-    title: "このスマホの照合が必要です",
-    html: `<p>このスマホ（LINE）は、まだ${who}会員情報と照合されていないため、お支払い手続きを開始できませんでした。</p>
-           <p><b>会員登録時の電話番号</b>で照合してください（初回のみ）。</p>`,
-    buttons: [
-      { label: "電話番号で照合する", onClick: () => {
-          closeGuide_();
-          const u = new URL(location.href);
-          u.searchParams.delete("member_id");
-          u.searchParams.delete("memberId");
-          u.searchParams.delete("switch");
-          u.searchParams.set("link", "1");
-          location.replace(u.toString());
-        } },
-      { label: "閉じる", kind: "text" }
-    ]
-  });
-}
-
-/** ==========================================================
- *  ★★ 表示中の会員に対して、このスマホを電話番号で照合
- *   ・プラン変更（ポータル）や認証コード発行の前に、未照合なら一度だけ確認
- *   ・照合できなければ認証コードへ
- *  ========================================================== */
-let verifyingPhone = false;
-
-function openVerifyPhone_(opt){
-  opt = opt || {};
-  const nameEl = document.getElementById("memberNameText");
-  const name = nameEl ? String(nameEl.textContent || "").trim() : "";
-  const who = name ? `<b>${escapeHtml(name)}</b> さんの` : "この";
-  const lead = (opt.reason === "invite")
-    ? `家族のスマホを追加するには、このスマホで一度だけ${who}会員照合が必要です。`
-    : `プラン変更・解約・カード変更は、会員照合が済んだスマホから操作できます。<br>このスマホで一度だけ${who}会員照合をお願いします。`;
-
-  openGuide_({
-    icon: "🔐",
-    title: "会員照合をお願いします",
-    html: `<p>${lead}</p>
-           <p><b>会員登録時の電話番号</b>（ハイフンなし）を入力してください。</p>
-           <input id="verifyPhoneInput" class="codeInput" type="tel" inputmode="numeric"
-                  placeholder="09012345678" autocomplete="tel" style="letter-spacing:.08em;font-size:22px;" />
-           <div id="verifyPhoneErr" class="guideErr"></div>
-           <p class="guideNote" style="margin-top:10px;">お子さまの会員は、保護者様の番号で登録されている場合があります。</p>`,
-    buttons: [
-      { label: "照合する", id: "verifyPhoneOk", onClick: () => submitVerifyPhone_(opt) },
-      { label: "🔑 認証コードで照合する", id: "verifyToCode", kind: "ghost", hidden: true, onClick: () => openRedeemCode_() },
-      { label: "閉じる", kind: "text" }
-    ]
-  });
-
-  const inp = document.getElementById("verifyPhoneInput");
-  if (inp) {
-    inp.addEventListener("input", () => {
-      const err = document.getElementById("verifyPhoneErr");
-      if (err) err.classList.remove("show");
+    btn.addEventListener("click", () => {
+      if (!confirm("今日の「済」をリセットします。よろしいですか？")) return;
+      clearDoneToday_();
+      showBanner("今日の「済」をリセットしました（開発用）。ページを開き直すと再チェックインできます。", "info");
     });
-    inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); submitVerifyPhone_(opt); }
+  }
+
+  // ==========================================================
+  // 判別クラス表示
+  // ==========================================================
+  function updateClassDisplay_(res){
+    if (!res || !res.class_id) return;
+    CURRENT_CLASS = {
+      class_id:       String(res.class_id || ""),
+      class_name:     String(res.class_name || ""),
+      class_resolved: res.class_resolved === true,
+      stamp_count:    Number(res.stamp_count) || 1
+    };
+
+    const card = $("autoClassCard");
+    card.style.display = "block";
+    card.classList.toggle("unresolved", !CURRENT_CLASS.class_resolved);
+
+    // ★V3: クラス選択待ち（select_class）のときは「未判別」ではなく「クラスを選択」と表示
+    const selecting = !CURRENT_CLASS.class_resolved && res.status === "select_class";
+
+    $("autoClassName").textContent = CURRENT_CLASS.class_resolved
+      ? CURRENT_CLASS.class_name
+      : (selecting ? "クラスを選択" : "クラス未判別");
+
+    const metaParts = [];
+    if (CURRENT_CLASS.class_resolved && CURRENT_CLASS.stamp_count >= 2) metaParts.push("2クラス分");
+    if (!CURRENT_CLASS.class_resolved) metaParts.push(selecting
+      ? "受講するクラスを選んでください"
+      : "代講・振替の場合はそのままチェックインできます");
+    $("autoClassMeta").textContent = metaParts.join("　/　");
+  }
+
+  function updateTargetDisplay_(name, type, memberId) {
+    const displayText = name
+      ? (name + (type ? ` / ${type}` : ""))
+      : "（名前未設定）";
+    $("memberTargetName").textContent = displayText;
+    $("memberTargetRow").style.display = "flex";
+    const idEl = $("memberTargetId");
+    if (idEl) {
+      if (memberId) {
+        idEl.textContent = "member_id: " + memberId;
+        idEl.style.display = "";
+      } else {
+        idEl.textContent = "";
+        idEl.style.display = "none";
+      }
+    }
+    // ★ 自動フローでは「別の会員として」ボタンは完了画面側に集約（誤操作防止）
+    $("switchMemberBtn").style.display = "none";
+  }
+
+  // ==========================================================
+  // 完了画面・スタンプ
+  // ==========================================================
+  function showSuccess(message, title){
+    $("formBox").style.display = "none";
+    hideMiniLoading();
+    hideOverlay();
+    $("successView").classList.add("show");
+    $("successTitle").textContent = title || "チェックイン完了";
+    $("successMsg").textContent = message || "スタンプを付与します…";
+    clearSuccessExtras_();   // ★V3: クラス名・追加ボタンは毎回リセット（必要な画面だけ後から描画）
+  }
+  function showForm_(){
+    $("successView").classList.remove("show");
+    $("nextMemberBtn").style.display = "none";
+    $("countdown").textContent = "";
+    clearSuccessExtras_();   // ★V3
+    $("formBox").style.display = "block";
+  }
+
+  // ==========================================================
+  // ★★ V3: 完了画面の追加表示（記録クラス名・追加チェックイン・クラス変更）
+  // ==========================================================
+  function clearSuccessExtras_(){
+    const cls = $("successClass");
+    if (cls) { cls.textContent = ""; cls.style.display = "none"; }
+    const box = $("successActions");
+    if (box) { box.innerHTML = ""; box.classList.remove("show"); }
+  }
+  function setSuccessClass_(name){
+    const cls = $("successClass");
+    if (!cls) return;
+    cls.textContent = name || "";
+    cls.style.display = name ? "block" : "none";
+  }
+  function addSuccessAction_(label, primary, onClick){
+    const box = $("successActions");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = primary ? "btn" : "nextMemberBtn";
+    b.textContent = label;
+    b.addEventListener("click", onClick);
+    box.appendChild(b);
+    box.classList.add("show");
+    return b;
+  }
+
+  // スタンプ付与前の完了画面：記録されたクラス名と「クラスを変更」
+  //  2クラス以上ある日だけサーバーが候補を返す（CLASS_CHANGE_OPTIONS）。
+  function renderSuccessClass_(){
+    if (!CURRENT_CLASS.class_resolved || !CURRENT_CLASS.class_name) return;
+    setSuccessClass_(CURRENT_CLASS.class_name);
+
+    const opts = Array.isArray(CLASS_CHANGE_OPTIONS) ? CLASS_CHANGE_OPTIONS : [];
+    if (!opts.length) return;
+    addSuccessAction_("クラスが違う場合はこちら（変更）", false, () => {
+      // スタンプ遷移を止めてから変更モーダルを開く
+      if (STAMP_TIMER) { clearTimeout(STAMP_TIMER); STAMP_TIMER = null; }
+      openChangeClass_({
+        fromId:     CURRENT_CLASS.class_id,
+        fromName:   CURRENT_CLASS.class_name,
+        options:    opts,
+        afterStamp: false
+      });
     });
-    setTimeout(() => { try { inp.focus(); } catch(_) {} }, 200);
-  }
-}
-
-async function submitVerifyPhone_(opt){
-  if (verifyingPhone) return;
-  const inp = document.getElementById("verifyPhoneInput");
-  const err = document.getElementById("verifyPhoneErr");
-  const showErr = (m) => { if (err) { err.textContent = m; err.classList.add("show"); } };
-  const phone = normalizeJpPhone_(inp ? inp.value : "");
-  if (phone.length < 10 || phone.length > 11) {
-    showErr("電話番号は10〜11桁の数字で入力してください。");
-    return;
-  }
-  const mid = String(memberId || "").trim();
-  if (!mid || !lineUserId) {
-    showErr("会員情報が確定していません。画面を再読み込みしてください。");
-    return;
   }
 
-  const btn = document.getElementById("verifyPhoneOk");
-  verifyingPhone = true;
-  if (btn) { btn.disabled = true; btn.textContent = "照合中…"; }
-  try {
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set("api", "verify_member_phone");
-    url.searchParams.set("token", API_TOKEN_PAY);   // EITHER許可
-    url.searchParams.set("userId", lineUserId);
-    url.searchParams.set("member_id", mid);
-    url.searchParams.set("phone", phone);
-    const res = await jsonp(url.toString());
+  // 2回目以降のスキャン：「◯◯はチェックイン済み」＋残りクラスのボタン
+  //  ※自動では2クラス目を記録しない（再読み込み・誤スキャン対策）
+  function showAlreadyToday_(res){
+    const opts = Array.isArray(res.class_options) ? res.class_options : [];
+    const doneName = String(res.class_name || "");
 
-    if (res && res.status === "success") {
-      closeGuide_();
-      showToast("会員照合が完了しました。", "ok");
-      if (typeof opt.onVerified === "function") opt.onVerified();
+    showSuccess(res.message || "本日はチェックイン済みです。", "チェックイン済み");
+    setSuccessClass_(doneName);
+
+    // 残りのクラスに追加でチェックイン（両方受講する人）
+    opts.forEach(o => {
+      const time = (o.start_time && o.end_time) ? `（${o.start_time}〜${o.end_time}）` : "";
+      addSuccessAction_(`${o.class_name} にチェックイン${time}`, true, async () => {
+        SELECTED_CLASS_ID = String(o.class_id || "");
+        FORCE_UNRESOLVED  = false;
+        CHECKIN_REQ_ID    = newReqId_();   // 別クラスのチェックイン＝別リクエスト（前回の冪等キャッシュに吸われないように）
+        showForm_();
+        await runAutoCheckin();
+      });
+    });
+
+    // 記録されたクラスが違っていた人（変更元が一意に決まるときだけサーバーが返す）
+    const fromId = String(res.change_from_class_id || "");
+    if (fromId && opts.length) {
+      addSuccessAction_(`${doneName} ではなかった場合（クラスを変更）`, false, () => {
+        openChangeClass_({ fromId: fromId, fromName: doneName, options: opts, afterStamp: true });
+      });
+    }
+
+    maybeShowNextMemberButton_();
+  }
+
+  function openStamp(){
+    clearPendingCheckin_();   // ★修正K: スタンプへ進んだので「未完了」の記録を消す
+    const url = (Number(CURRENT_CLASS.stamp_count) >= 2)
+      ? STAMP_URL_DOUBLE
+      : STAMP_URL;
+    try {
+      liff.openWindow({ url: url, external: false });
+    } catch(e) {
+      window.location.href = url;
+    }
+  }
+
+  function startCountdown(ms){
+    const el = $("countdown");
+    if (!el) return;
+
+    const start = Date.now();
+    const tick = () => {
+      // ★ タイマーがキャンセルされたら表示更新も止める
+      if (STAMP_TIMER === null) { el.textContent = ""; return; }
+      const remain = Math.max(0, ms - (Date.now() - start));
+      const sec = Math.ceil(remain / 1000);
+      el.textContent = sec > 0 ? `${sec}秒後にスタンプ付与へ` : "移動します…";
+      if (remain > 0) requestAnimationFrame(tick);
+    };
+    tick();
+  }
+
+  function goStamp_(){
+    showSuccess("スタンプを付与します…");
+    renderSuccessClass_();   // ★V3: 記録されたクラス名＋「クラスを変更」
+    if (STAMP_TIMER) clearTimeout(STAMP_TIMER);
+    STAMP_TIMER = setTimeout(() => { STAMP_TIMER = null; openStamp(); }, REDIRECT_DELAY_MS);
+    startCountdown(REDIRECT_DELAY_MS);
+    // ★ 兄弟・親子チェックイン用：遷移までの間「別の会員」ボタンを表示
+    maybeShowNextMemberButton_();
+  }
+
+  function maybeShowNextMemberButton_(){
+    const btn = $("nextMemberBtn");
+    btn.style.display = "block";
+    btn.onclick = () => {
+      // スタンプ遷移をキャンセルして別会員フローへ
+      if (STAMP_TIMER) { clearTimeout(STAMP_TIMER); STAMP_TIMER = null; }
+      startNextMemberFlow_();
+    };
+  }
+
+  function startNextMemberFlow_(){
+    clearPendingCheckin_();   // ★修正K: 別の会員へ切り替え（従来どおり前の会員のスタンプ遷移はキャンセル）
+    // 状態リセット（冪等キーも必ず再生成）
+    TARGET_MEMBER_ID  = "";
+    PENDING_ROW_INDEX = 0;
+    PENDING_CONFIRM   = false;
+    FORCE_UNRESOLVED  = false;
+    SELECTED_CLASS_ID = "";        // ★V3: 別会員は改めて時刻判別（前の会員の選択を引き継がない）
+    CLASS_CHANGE_OPTIONS = [];     // ★V3
+    CHECKIN_REQ_ID    = newReqId_();
+    $("phoneInput").value = "";
+    hideBanner();
+    showForm_();
+
+    const linked = Array.isArray(LINKED_MEMBERS) ? LINKED_MEMBERS : [];
+    if (linked.length > 0) {
+      openLinkSelect(linked, {
+        title: "会員選択",
+        text: "チェックインする会員を選択してください。",
+        withPhoneSearch: true
+      });
+    } else {
+      showPhoneModal({
+        title: "会員の電話番号",
+        text: "チェックインする会員の登録電話番号（ハイフンなし）を入力してください。"
+      });
+    }
+  }
+
+  // ==========================================================
+  // ★★ V3: クラス選択モーダル（クラスカード）
+  //   ・境目の時間帯（前のクラス終了15分前〜次のクラス開始15分後）の選択
+  //   ・クラス変更（完了画面／2回目スキャン画面）
+  //  cfg: { title, text, options, allowOther, cancelLabel, onPick(o), onOther(), onCancel() }
+  // ==========================================================
+  function phaseLabel_(phase){
+    if (phase === "now")    return "開催中";
+    if (phase === "before") return "このあと";
+    if (phase === "after")  return "終了";
+    return "";
+  }
+
+  function buildClassCard_(o, onPick){
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "classCard" + (o.phase === "now" ? " today" : "");
+
+    const left = document.createElement("div");
+    const nm = document.createElement("div");
+    nm.className = "className";
+    nm.textContent = o.class_name || "クラス";
+    const meta = document.createElement("div");
+    meta.className = "classMeta";
+    const time = (o.start_time && o.end_time) ? `${o.start_time}〜${o.end_time}` : "";
+    meta.textContent = [time, o.instructor || ""].filter(Boolean).join("　/　");
+    left.appendChild(nm);
+    left.appendChild(meta);
+
+    const right = document.createElement("div");
+    right.className = "rightWrap";
+    if (Number(o.stamp_count) >= 2) {
+      const d = document.createElement("span");
+      d.className = "doubleClassBadge";
+      d.textContent = "2クラス分";
+      right.appendChild(d);
+    }
+    const pl = phaseLabel_(o.phase);
+    if (pl) {
+      const b = document.createElement("span");
+      b.className = "phaseBadge" + (o.phase === "now" ? " now" : "");
+      b.textContent = pl;
+      right.appendChild(b);
+    }
+
+    card.appendChild(left);
+    card.appendChild(right);
+    card.addEventListener("click", () => onPick(o));
+    return card;
+  }
+
+  function openClassSelect_(cfg){
+    cfg = cfg || {};
+    const modal = $("classSelectModal");
+    $("classSelectTitle").textContent = cfg.title || "受講するクラスを選択";
+    $("classSelectText").textContent  = cfg.text  || "";
+
+    const close = () => modal.classList.remove("show");
+
+    const box = $("classSelectList");
+    box.innerHTML = "";
+    (cfg.options || []).forEach(o => {
+      box.appendChild(buildClassCard_(o, (picked) => {
+        close();
+        if (typeof cfg.onPick === "function") cfg.onPick(picked);
+      }));
+    });
+
+    // cloneNodeでリスナーを毎回剥がしてから付け直す（多重登録防止）
+    const otherOld  = $("classSelectOther");
+    const cancelOld = $("classSelectCancel");
+    const other  = otherOld.cloneNode(true);
+    const cancel = cancelOld.cloneNode(true);
+    otherOld.parentNode.replaceChild(other, otherOld);
+    cancelOld.parentNode.replaceChild(cancel, cancelOld);
+
+    other.style.display = cfg.allowOther ? "block" : "none";
+    other.addEventListener("click", () => {
+      close();
+      if (typeof cfg.onOther === "function") cfg.onOther();
+    });
+    cancel.textContent = cfg.cancelLabel || "やめる";
+    cancel.addEventListener("click", () => {
+      close();
+      if (typeof cfg.onCancel === "function") cfg.onCancel();
+    });
+
+    modal.classList.add("show");
+  }
+
+  // ==========================================================
+  // ★★ V3: クラス変更（自動判別・選択ミスで違うクラスに記録されたとき）
+  //  ctx: { fromId, fromName, options, afterStamp }
+  //   afterStamp=false … 完了画面（スタンプ付与前）。変更後／取消後はスタンプ付与へ進む
+  //   afterStamp=true  … 2回目スキャン画面（スタンプ取得済み）。スタンプへは進まない
+  // ==========================================================
+  function openChangeClass_(ctx){
+    openClassSelect_({
+      title: "クラスを変更",
+      text: `「${ctx.fromName}」のチェックインを、選んだクラスに変更します。`,
+      options: ctx.options || [],
+      allowOther: false,
+      cancelLabel: "変更しない",
+      onPick: (o) => { submitChangeClass_(ctx, o); },
+      onCancel: () => { if (!ctx.afterStamp) goStamp_(); }
+    });
+  }
+
+  async function submitChangeClass_(ctx, o){
+    if (CHANGE_IN_FLIGHT) return;
+    CHANGE_IN_FLIGHT = true;
+    showOverlay();
+
+    let r = null;
+    try {
+      const url =
+        `${API_URL}?api=change_checkin_class` +
+        `&token=${encodeURIComponent(API_TOKEN)}` +
+        `&userId=${encodeURIComponent(LINE_USER_ID)}` +
+        (TARGET_MEMBER_ID ? `&member_id=${encodeURIComponent(TARGET_MEMBER_ID)}` : "") +
+        `&from_class_id=${encodeURIComponent(String(ctx.fromId || ""))}` +
+        `&to_class_id=${encodeURIComponent(String(o.class_id || ""))}`;
+      r = await jsonp(url);
+    } catch (e) {
+      r = null;
+    } finally {
+      CHANGE_IN_FLIGHT = false;
+      hideOverlay();
+    }
+
+    if (r && r.status === "success") {
+      updateClassDisplay_(r);      // CURRENT_CLASS を変更後のクラスに更新（stamp_count 含む）
+      CLASS_CHANGE_OPTIONS = [];   // 変更は1回で十分（再変更はQRを読み直す）
+      if (ctx.afterStamp) {
+        const stampNote = (Number(r.old_stamp_count || 1) !== Number(r.stamp_count || 1))
+          ? "\nスタンプ数が変わります。受付にお声がけください。"
+          : "";
+        showSuccess((r.message || "クラスを変更しました。") + stampNote, "クラスを変更しました");
+        setSuccessClass_(CURRENT_CLASS.class_name);
+        maybeShowNextMemberButton_();
+      } else {
+        goStamp_();                // 変更後のクラスのスタンプ数でスタンプ付与へ
+      }
       return;
     }
-    // 照合できない → 認証コードの導線を出す
-    showErr((res && res.message) ? String(res.message) : "照合できませんでした。");
-    if (res && (res.code === "phone_mismatch" || res.code === "too_many_attempts")) {
-      const toCode = document.getElementById("verifyToCode");
-      if (toCode) toCode.style.display = "";
+
+    // 失敗：チェックイン自体は元のクラスで成立しているので、案内して元の流れに戻す
+    const msg = (r && r.message) ? r.message : "通信に失敗しました。クラスは変更されていません。";
+    if (ctx.afterStamp) {
+      showPayModal("クラスを変更できませんでした", msg, null, true);
+    } else {
+      showPayModal(
+        "クラスを変更できませんでした",
+        msg + "\n\nOKを押すとスタンプ付与へ移動します。",
+        () => goStamp_(),
+        true
+      );
     }
-  } catch (e) {
-    showErr("通信に失敗しました。電波の良い場所で再度お試しください。");
-  } finally {
-    verifyingPhone = false;
-    const b = document.getElementById("verifyPhoneOk");
-    if (b) { b.disabled = false; b.textContent = "照合する"; }
   }
-}
 
-/** ==========================================================
- *  ★★ 認証コードで照合（電話番号で照合できなかった端末：父のスマホなど）
- *   ご家族のスマホに表示された6桁を、そのまま打ち込むだけ（LINEで送る必要なし）
- *  ========================================================== */
-let redeeming = false;
+  // ==========================================================
+  // クラス未判別の確認モーダル
+  // ==========================================================
+  function openUnresolvedConfirm_(message){
+    const modal = $("classConfirmModal");
+    $("classConfirmTitle").innerHTML = "クラスを判別できませんでした";
+    $("classConfirmName").textContent = "このままチェックインしますか？";
+    $("classConfirmMeta").textContent = "代講・振替などの場合はそのままチェックインできます（クラスは後ほどスタッフが確定します）。";
 
-function openRedeemCode_(prefill){
-  const pre = String(prefill || "").replace(/[^\d]/g, "").slice(0, 6);
-  openGuide_({
-    icon: "🔑",
-    title: "認証コードで照合",
-    html: `<p>ご家族のスマホに表示された<b>6桁の認証コード</b>を入力してください。</p>
-           <input id="familyCodeInput" class="codeInput" type="tel" inputmode="numeric"
-                  maxlength="6" placeholder="000000" autocomplete="one-time-code" value="${escapeHtml(pre)}" />
-           <div id="familyCodeErr" class="guideErr"></div>
-           <p class="guideNote" style="margin-top:10px;">${CODE_HOWTO_HTML_}</p>`,
-    buttons: [
-      { label: "このコードで照合する", id: "familyCodeOk", onClick: () => redeemFamilyCode_() },
-      { label: "戻る", kind: "text", onClick: () => { closeGuide_(); focusPhoneInput_(); } }
-    ]
-  });
+    // cloneNodeでリスナーを毎回剥がしてから付け直す（多重登録防止）
+    const yesOld = $("classConfirmYes");
+    const noOld  = $("classConfirmNo");
+    const yes = yesOld.cloneNode(true);
+    const no  = noOld.cloneNode(true);
+    yesOld.parentNode.replaceChild(yes, yesOld);
+    noOld.parentNode.replaceChild(no, noOld);
 
-  const inp = document.getElementById("familyCodeInput");
-  if (inp) {
-    inp.addEventListener("input", () => {
-      inp.value = normalizePhoneInput_(inp.value).slice(0, 6);
-      const err = document.getElementById("familyCodeErr");
-      if (err) err.classList.remove("show");
+    yes.addEventListener("click", async () => {
+      modal.classList.remove("show");
+      FORCE_UNRESOLVED = true;
+      await runAutoCheckin();
     });
-    inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); redeemFamilyCode_(); }
+    no.addEventListener("click", () => {
+      modal.classList.remove("show");
+      showRetryButton_("チェックインを中断しました。クラスの時間になってから再度QRを読み込んでください。");
     });
-    setTimeout(() => { try { inp.focus(); } catch(_) {} }, 200);
-  }
-}
 
-function showRedeemErr_(msg){
-  const err = document.getElementById("familyCodeErr");
-  if (err) { err.textContent = msg; err.classList.add("show"); }
-}
-
-async function redeemFamilyCode_(){
-  if (redeeming) return;
-  const inp = document.getElementById("familyCodeInput");
-  const code = normalizePhoneInput_(inp ? inp.value : "").slice(0, 6);
-  if (!/^\d{6}$/.test(code)) {
-    showRedeemErr_("認証コードは6桁の数字です。");
-    return;
-  }
-  if (!lineUserId) {
-    showRedeemErr_("LINE情報を取得できていません。LINEアプリを再起動してお試しください。");
-    return;
+    modal.classList.add("show");
   }
 
-  const btn = document.getElementById("familyCodeOk");
-  redeeming = true;
-  if (btn) { btn.disabled = true; btn.textContent = "照合中…"; }
+  // ==========================================================
+  // ★ 自動チェックイン本体
+  // ==========================================================
+  async function runAutoCheckin(){
+    if (AUTO_IN_FLIGHT) return;
+    AUTO_IN_FLIGHT = true;
 
-  try {
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set("api", "redeem_family_invite");
-    url.searchParams.set("token", API_TOKEN_PAY);   // EITHER許可
-    url.searchParams.set("userId", lineUserId);
-    url.searchParams.set("code", code);
-    const res = await jsonp(url.toString());
+    hideBanner();
+    hideRetryButton_();
+    showOverlay();
+    showMiniLoading("チェックイン処理中…");
 
-    if (res && res.status === "success" && res.member_id) {
-      const mid  = String(res.member_id).trim();
-      const name = String(res.member_name || "").trim();
-      if (name) { try { sessionStorage.setItem('sol_pay_mname_' + mid, name); } catch(_){} }
-      openGuide_({
-        icon: "🎉",
-        title: "照合が完了しました",
-        html: `<p>${name ? `<b>${escapeHtml(name)}</b> さんの` : ""}会員として、このスマホでも<b>SoL Pay（プラン変更を含む）</b>と<b>レッスンのチェックイン</b>が使えるようになりました。</p>
-               <p class="guideNote">次回からは、このスマホでSoL Payを開くだけで自動で会員が表示されます。</p>`,
-        buttons: [{ label: "SoL Payをはじめる", onClick: () => { closeGuide_(); replaceUrlWithMemberId_(mid); } }]
+    try {
+      const phone = normalizePhone($("phoneInput").value);
+
+      // ★修正K: 1回の待ち時間を 22秒 → 30秒、回数を 5 → 4回に。
+      //   混雑時にGASが20秒台で返すケースでタイムアウト→再送→サーバー負荷増、の悪循環を避ける。
+      //   （再送はサーバー側で「同じチェックイン」として吸収されるので二重記録にはならない）
+      const CHECKIN_MAX_RETRY = 4;
+      const CHECKIN_BASE_WAIT_MS = 3500;
+      const CHECKIN_JSONP_TIMEOUT_MS = 30000;
+
+      const baseUrl =
+        `${API_URL}?api=auto_checkin` +
+        `&token=${encodeURIComponent(API_TOKEN)}` +
+        `&userId=${encodeURIComponent(LINE_USER_ID)}` +
+        `&displayName=${encodeURIComponent(LINE_DISPLAY_NAME)}` +
+        (phone ? `&phone=${encodeURIComponent(phone)}` : "") +
+        (TARGET_MEMBER_ID ? `&member_id=${encodeURIComponent(TARGET_MEMBER_ID)}` : "") +
+        ((PENDING_CONFIRM && PENDING_ROW_INDEX) ? `&confirm=1&rowIndex=${encodeURIComponent(PENDING_ROW_INDEX)}` : "") +
+        (FORCE_UNRESOLVED ? `&force_unresolved=1` : "") +
+        (SELECTED_CLASS_ID ? `&class_id=${encodeURIComponent(SELECTED_CLASS_ID)}` : "") +   // ★V3
+        `&request_id=${encodeURIComponent(CHECKIN_REQ_ID)}`;
+
+      // ★修正K: 送信前に「未完了のチェックイン」として端末に保存（閉じて開き直しても同じIDで再開）
+      savePendingCheckin_();
+
+      let res = null;
+
+      // busy / timeout の自動再試行（同一request_idで再送→GAS側冪等チェックが機能）
+      for (let attempt = 1; attempt <= CHECKIN_MAX_RETRY; attempt++) {
+        if (attempt > 1) {
+          showMiniLoading(`混雑中のため自動再試行中 (${attempt}/${CHECKIN_MAX_RETRY})…\n画面を閉じずにお待ちください`);
+        }
+        // ★修正K: 2回目以降・開き直しは retry=1（サーバーが当日の記録を確認して同じチェックインなら成功を返す）
+        const url = baseUrl + ((attempt > 1 || RESUMED_PENDING) ? `&retry=1` : "");
+        try {
+          res = await jsonp(url, CHECKIN_JSONP_TIMEOUT_MS);
+        } catch (err) {
+          if (attempt < CHECKIN_MAX_RETRY) {
+            const waitMs = Math.min(CHECKIN_BASE_WAIT_MS * attempt, 12000)
+                         + Math.floor(Math.random() * 2000);
+            showMiniLoading(`通信が混み合っています・自動再試行中 (${attempt}/${CHECKIN_MAX_RETRY})…\n画面を閉じずにお待ちください`);
+            await new Promise(r => setTimeout(r, waitMs));
+            continue;
+          }
+          showRetryButton_("通信に失敗しました。電波の良い場所で「もう一度チェックインする」を押してください。");
+          // ★修正K: 同じIDで送り直すので、押し直しても二重に記録されないことを明記
+          showBanner("通信に失敗しました。「もう一度チェックインする」を押してください（二重に記録されることはありません）。", "danger");
+          return;
+        }
+
+        if (res && res.status === "busy") {
+          if (attempt < CHECKIN_MAX_RETRY) {
+            const retryAfterMs = Number(res.retry_after || 3) * 1000;
+            const jitter = Math.floor(Math.random() * 2000);
+            showMiniLoading(`混雑中のため自動再試行中 (${attempt}/${CHECKIN_MAX_RETRY})…\n画面を閉じずにお待ちください`);
+            await new Promise(r => setTimeout(r, retryAfterMs + jitter));
+            continue;
+          }
+          showRetryButton_("混雑しています。少し待ってから「もう一度チェックインする」を押してください。");
+          // ★修正K: 処理が裏で完了している可能性があるため「失敗」と断定しない
+          showBanner("混み合っています。少し待って「もう一度チェックインする」を押してください（二重に記録されることはありません）。", "danger");
+          return;
+        }
+
+        break;
+      }
+
+      await dispatchAutoCheckinResponse_(res, phone);
+
+    } catch (e) {
+      // ★修正K: 想定外のエラーでローディング幕が残り続けないようにする
+      try { console.error(e); } catch(_) {}
+      showRetryButton_("エラーが発生しました。「もう一度チェックインする」を押してください。");
+    } finally {
+      AUTO_IN_FLIGHT = false;
+      hideMiniLoading();
+    }
+  }
+
+  // 手動リトライボタン
+  async function retryCheckin(){
+    await runAutoCheckin();
+  }
+
+  // ==========================================================
+  // ★ レスポンス分岐
+  // ==========================================================
+  async function dispatchAutoCheckinResponse_(res, phoneUsed){
+    // どの応答でもクラス情報が付いていれば表示を更新
+    updateClassDisplay_(res);
+
+    // 1) 初回：電話番号が必要
+    if (res && res.status === "need_phone") {
+      $("phoneWrap").style.display = "block";
+      hideOverlay();
+      showPhoneModal();
+      return;
+    }
+
+    // 2) 電話番号で会員が見つからない → お名前検索へ誘導（エラーで止めない）
+    if (res && res.status === "phone_not_found") {
+      PHONE_FAILED = true;
+      $("phoneWrap").style.display = "block";
+      $("nameSearchBtn").style.display = "block";
+      hideOverlay();
+      openNameModal("この電話番号では会員が見つかりませんでした。<br>会員登録時のお名前で検索できます。<br>（番号を確認して入力し直す場合は「戻る」）");
+      return;
+    }
+
+    // 3) 会員候補：1件（確認）
+    if (res && res.status === "need_link_confirm") {
+      hideOverlay();
+      openLinkConfirm(res.candidate);
+      return;
+    }
+
+    // 4) 会員候補：複数（電話番号の同番ヒット or 同一LINEの複数会員）
+    if (res && (res.status === "need_member_select" || res.status === "select_member")) {
+      hideOverlay();
+      openLinkSelect(res.candidates || [], {
+        title: "会員選択",
+        text: res.status === "select_member"
+          ? "このLINEには複数の会員が登録されています。チェックインする会員を選択してください。"
+          : "該当する会員を選択してください。"
       });
       return;
     }
 
-    showRedeemErr_((res && res.message) ? String(res.message) : "照合に失敗しました。時間をおいて再度お試しください。");
-  } catch (e) {
-    showRedeemErr_("通信に失敗しました。電波の良い場所で再度お試しください。");
-  } finally {
-    redeeming = false;
-    const b = document.getElementById("familyCodeOk");
-    if (b) { b.disabled = false; b.textContent = "このコードで照合する"; }
+    // 4.5) ★V3: クラスの境目の時間帯 → クラスカードで選択
+    //   （これまでこの分岐が無く、select_class が「失敗」扱いになってチェックインできなかった）
+    if (res && res.status === "select_class") {
+      hideOverlay();
+      openClassSelect_({
+        title: "受講するクラスを選択",
+        text: "レッスン後のチェックインは、受講したクラスを選んでください。",
+        options: res.class_options || [],
+        allowOther: true,
+        onPick: async (o) => {
+          SELECTED_CLASS_ID = String(o.class_id || "");
+          FORCE_UNRESOLVED  = false;
+          // ★修正K: request_id は作り直さない（同じチェックインの続き）。
+          //   先行リクエストが裏で記録済みだった場合に二重記録にならず、その記録で成功が返る。
+          await runAutoCheckin();
+        },
+        onOther: async () => {
+          // 一覧にない（代講・振替など）→ 従来どおり未判別のまま記録（後でスタッフが確定）
+          SELECTED_CLASS_ID = "";
+          FORCE_UNRESOLVED  = true;
+          await runAutoCheckin();
+        },
+        onCancel: () => {
+          showRetryButton_("チェックインを中断しました。「もう一度チェックインする」から再開できます。");
+        }
+      });
+      return;
+    }
+
+    // 4.6) ★V3: 2回目以降のスキャン（本日すでに別クラスにチェックイン済み）
+    if (res && res.status === "already_today") {
+      clearPendingCheckin_();   // ★修正K: 別リクエストで記録済み（＝このIDの未完了分ではない）
+      LINKED_MEMBERS = Array.isArray(res.linked_members) ? res.linked_members : LINKED_MEMBERS;
+      hideOverlay();
+      showAlreadyToday_(res);
+      return;
+    }
+
+    // 5) クラス未判別 → 確認して続行
+    if (res && res.status === "confirm_unresolved") {
+      hideOverlay();
+      openUnresolvedConfirm_(res.message || "");
+      return;
+    }
+
+    // 6) すでにチェックイン済み
+    if (res && res.status === "already") {
+      clearPendingCheckin_();   // ★修正K
+      LINKED_MEMBERS = Array.isArray(res.linked_members) ? res.linked_members : LINKED_MEMBERS;
+      markDoneToday_(CURRENT_CLASS.class_id);
+      showSuccess(res.message || "本日はこのクラスのチェックインは完了しています。", "チェックイン済み");
+      maybeShowNextMemberButton_();
+      return;
+    }
+
+    // 7-a) 会員特定に関するエラー → 赤バナーで止めず、電話番号モーダルで再誘導（お名前検索・認証コードの導線付き）
+    if (res && res.status === "error" && /電話番号|登録に失敗|別アカウント/.test(String(res.message || ""))) {
+      PHONE_FAILED = true;
+      $("phoneWrap").style.display = "block";
+      $("nameSearchBtn").style.display = "block";
+      hideOverlay();
+      showRetryButton_();
+      showPhoneModal({
+        title: "会員情報を確認できませんでした",
+        text: "番号を確認して入力し直すか、下の「お名前で検索する」<br>「認証コードで照合する」をお試しください。"
+      });
+      showPhoneModalError_(String(res.message || ""));
+      return;
+    }
+
+    // 7) 失敗
+    if (!res || res.status !== "success") {
+      const msg = (res && res.message) ? res.message : "チェックインに失敗しました。受付へお声がけください。";
+      showRetryButton_();
+      showBanner(msg, "danger");
+      return;
+    }
+
+    // ==========================================================
+    // 8) 成功
+    // ==========================================================
+    markDoneToday_(CURRENT_CLASS.class_id);
+    LINKED_MEMBERS = Array.isArray(res.linked_members) ? res.linked_members : [];
+    // ★V3: 完了画面の「クラスを変更」候補（2クラス以上ある日だけ返る）
+    CLASS_CHANGE_OPTIONS = Array.isArray(res.class_change_options) ? res.class_change_options : [];
+    PENDING_CONFIRM = false;
+    PENDING_ROW_INDEX = 0;
+    hideOverlay();
+
+    // 初回電話が入っているときだけ、連携コードを送る（member_line_linksの送信用ID確定）
+    if (phoneUsed) {
+      try {
+        showMiniLoading("LINE連携中…");
+        // ★修正K: 連携処理が詰まってもスタンプ遷移を止めない（最大10秒で打ち切り。チェックインは完了済み）
+        const linkRes = await Promise.race([
+          issueLinkCodeAndSend_(phoneUsed),
+          new Promise(r => setTimeout(() => r({ ok:false, reason:'link_timeout' }), 10000))
+        ]);
+        if (!linkRes.ok && FORCE_PHONE) {
+          showBanner("LINE連携でエラーが発生しましたが、チェックインは完了しています。", "info");
+        }
+      } catch (e) {
+        if (FORCE_PHONE) {
+          showBanner("LINE連携でエラーが発生しましたが、チェックインは完了しています。", "info");
+        }
+      } finally {
+        hideMiniLoading();
+      }
+    }
+
+    // 表示メッセージ（優先順位：未払い→現地精算→超過→回数）
+    const unpaidMsg  = (res.unpaid === true)
+      ? (res.unpaid_message || "当月のお支払いが未確認です。受付でお声がけください。")
+      : "";
+    const pendingMsg = (res.pending === true)
+      ? (res.pending_message || "本日は現地精算です。受付でお手続きください。")
+      : "";
+    const overMsg = (res.over_limit === true) ? (res.over_message || "") : "";
+    const monthMsg = (!overMsg && res.month_count)
+      ? `今月の受講は ${res.month_count} 回目です。`
+      : "";
+
+    // 未判別チェックイン成功時の補足
+    const unresolvedNote = (!CURRENT_CLASS.class_resolved)
+      ? "\n\n※クラスは後ほどスタッフが確定します。"
+      : "";
+
+    const showInfoThenStamp = () => {
+      const infoMsg = overMsg || monthMsg;
+      if (infoMsg) {
+        showPayModal(
+          overMsg ? "追加受講の可能性" : "今月の受講回数",
+          infoMsg + unresolvedNote + "\n\nOKを押すとスタンプ付与へ移動します。",
+          () => goStamp_()
+        );
+      } else {
+        goStamp_();
+      }
+    };
+
+    if (unpaidMsg) {
+      showPayModal(
+        "当月のお支払いが未確認です",
+        unpaidMsg + "\n\n※チェックインは完了しています。受付でお声がけください。",
+        () => showInfoThenStamp(),
+        true
+      );
+      return;
+    }
+
+    if (pendingMsg) {
+      showPayModal(
+        "本日は現地精算です",
+        pendingMsg + "\n\n※チェックインは完了しています。受付でお手続きください。",
+        () => showInfoThenStamp()
+      );
+      return;
+    }
+
+    showInfoThenStamp();
   }
-}
 
-/** ==========================================================
- *  ★★ 家族のスマホを追加（照合済み端末側：母のスマホなど）
- *   認証コードを画面に表示 → ご家族のスマホで打ち込んでもらう
- *  ========================================================== */
-let issuingInvite = false;
+  // ==========================================================
+  // 初期化：LIFF起動 → 自動チェックイン開始
+  // ==========================================================
+  function applyTodayHeader_(){
+    TODAY_WD = getJstWeekdayJa_();
+    $("todayLabel").textContent = `本日のクラス（${TODAY_WD}曜日・自動判別）`;
+    $("todayJst").textContent = formatJstYmdHm_();
+  }
 
-function openFamilyInvite_(){
-  const nameEl = document.getElementById("memberNameText");
-  const name = nameEl ? String(nameEl.textContent || "").trim() : "";
-  openGuide_({
-    icon: "👨‍👩‍👧",
-    title: "家族のスマホを追加",
-    html: `<p>電話番号で照合できないご家族のスマホでも、${name ? `<b>${escapeHtml(name)}</b> さんの` : "この"}会員として<b>SoL Pay・チェックイン</b>が使えるようになります。</p>
-           <ol class="guideSteps">
-             <li>下のボタンで<b>6桁の認証コード</b>を表示<small>30分間有効・1回のみ使えます</small></li>
-             <li>ご家族のスマホでSoL Payを開き、電話番号の照合ができなかったときに出る「🔑 認証コードで照合する」を押す</li>
-             <li>このスマホに表示された6桁を、ご家族のスマホで入力<small>LINEで送る必要はありません。画面を見せて入力するだけでOKです。</small></li>
-           </ol>
-           <p class="guideNote">※コードを知っている人は誰でもこの会員として照合できます。ご家族以外には見せないでください。</p>`,
-    buttons: [
-      { label: "認証コードを表示する", id: "familyIssueBtn", onClick: () => issueFamilyInvite_() },
-      { label: "閉じる", kind: "text" }
-    ]
+  async function init(){
+    showOverlay();
+    hideBanner();
+    applyTodayHeader_();
+    wireDevReset_();
+
+    $("netInfo").textContent = navigator.onLine ? "online" : "offline";
+    $("formBox").style.display = "block";
+    showMiniLoading("起動中…");
+
+    await liff.init({ liffId: LIFF_ID });
+
+    if (!liff.isInClient()) $("externalHint").classList.add("show");
+
+    if (!liff.isLoggedIn()) {
+      hideOverlay();
+      liff.login();
+      return;
+    }
+
+    const profile = await liff.getProfile();
+    LINE_USER_ID = profile.userId;
+    LINE_DISPLAY_NAME = profile.displayName || "";
+    $("subInfo").textContent = LINE_DISPLAY_NAME ? `@${LINE_DISPLAY_NAME}` : "";
+
+    hideMiniLoading();
+
+    // ★ force_phone：電話番号入力を必ず挟む（開発・受付テスト用）
+    if (FORCE_PHONE) {
+      $("phoneWrap").style.display = "block";
+      $("phoneInput").value = "";
+      hideOverlay();
+      showBanner("開発モード（force_phone=1）：電話番号を入力してチェックインしてください。", "info");
+      showPhoneModal({
+        title: "電話番号の入力（開発モード）",
+        text: "force_phone=1 のため電話番号の入力が必要です。"
+      });
+      return;
+    }
+
+    // ★★ 修正K: 前回スタンプまで進めなかったチェックイン（当日・同じLINE）があれば同じIDで再開
+    //   → サーバーが「記録済みの同じチェックイン」と判定すれば成功が返り、スタンプへ進める
+    //   ※会員（member_id）は引き継がない：記録されていなかった場合に、兄弟の別の会員を
+    //     勝手にチェックインしないため（複数会員のLINEは従来どおり会員選択から）
+    const pend = loadPendingCheckin_();
+    if (pend) {
+      CHECKIN_REQ_ID  = String(pend.rid);
+      RESUMED_PENDING = true;
+    }
+
+    // ★ QR読込＝チェックイン意思とみなし、自動でチェックイン処理を開始
+    await runAutoCheckin();
+  }
+
+  init().catch(err => {
+    hideMiniLoading();
+    hideOverlay();
+    showBanner("読み込みに失敗しました。ページを閉じてQRコードから再度開いてください。", "danger");
+    console.error(err);
   });
-}
 
-async function issueFamilyInvite_(){
-  if (issuingInvite) return;
-  const mid = String(memberId || "").trim();
-  if (!mid || !lineUserId) {
-    showToast("会員情報が確定していません。画面を再読み込みしてください。", "bad");
-    return;
-  }
-  const btn = document.getElementById("familyIssueBtn");
-  issuingInvite = true;
-  if (btn) { btn.disabled = true; btn.textContent = "発行中…"; }
-
-  try {
-    const url = new URL(GAS_EXEC);
-    url.searchParams.set("api", "issue_family_invite");
-    url.searchParams.set("token", API_TOKEN_PAY);   // EITHER許可
-    url.searchParams.set("userId", lineUserId);
-    url.searchParams.set("member_id", mid);
-    const res = await jsonp(url.toString());
-
-    if (res && res.status === "success" && res.code) {
-      showInviteCode_(res);
-      return;
-    }
-    // このスマホ自体が未照合 → 電話番号で照合してから発行し直す
-    if (res && res.code === "not_verified") {
-      issuingInvite = false;
-      openVerifyPhone_({ reason: "invite", onVerified: () => issueFamilyInvite_() });
-      return;
-    }
-    openGuide_({
-      icon: "⚠️", iconWarn: true,
-      title: "認証コードを発行できませんでした",
-      html: `<p>${escapeHtml((res && res.message) ? res.message : "時間をおいて再度お試しください。")}</p>`,
-      buttons: [{ label: "閉じる" }]
-    });
-  } catch (e) {
-    openGuide_({
-      icon: "📶", iconWarn: true,
-      title: "通信に失敗しました",
-      html: `<p>電波の良い場所で、もう一度お試しください。</p>`,
-      buttons: [
-        { label: "もう一度試す", onClick: () => openFamilyInvite_() },
-        { label: "閉じる", kind: "text" }
-      ]
-    });
-  } finally {
-    issuingInvite = false;
-  }
-}
-
-function buildInviteMessage_(code, expiresHm){
-  const link = `https://liff.line.me/${LIFF_ID}?invite_code=${encodeURIComponent(code)}`;
-  return `【SoL Pay 認証コード】\n${code}\n\n下のリンクからSoL Payを開くと、コードが自動で入力されます。\n${link}\n\n` +
-         (expiresHm ? `有効期限：本日 ${expiresHm} まで（1回のみ）` : `有効期限：発行から30分（1回のみ）`);
-}
-
-function showInviteCode_(res){
-  const code = String(res.code || "").trim();
-  const hm = formatHm_(res.expires_at);
-  const ttl = Number(res.ttl_min) || 30;
-  const msg = buildInviteMessage_(code, hm);
-
-  openGuide_({
-    icon: "🔑",
-    title: "認証コード",
-    html: `<p style="text-align:center;margin-bottom:6px;">ご家族のスマホで、この6桁を入力してください</p>
-           <div class="inviteCodeBox">${escapeHtml(code)}</div>
-           <div class="inviteExpire">${hm ? `有効期限：${escapeHtml(hm)} まで（${ttl}分・1回のみ）` : `発行から${ttl}分間有効・1回のみ`}</div>
-           <p class="guideNote">ご家族のスマホ：SoL Payを開く → 電話番号で照合できなかったら「🔑 認証コードで照合する」→ この6桁を入力</p>`,
-    buttons: [
-      { label: "閉じる" },
-      { label: "離れている場合：LINEで送る", kind: "text", onClick: () => shareInviteMessage_(msg) }
-    ]
-  });
-}
-
-async function shareInviteMessage_(text){
-  // ① shareTargetPicker（LIFFコンソールで有効化されていれば友だち選択画面が出る）
-  try {
-    if (liff && liff.isApiAvailable && liff.isApiAvailable("shareTargetPicker")) {
-      const r = await liff.shareTargetPicker([{ type: "text", text }]);
-      if (r) showToast("認証コードを送信しました。", "ok");
-      return;
-    }
-  } catch(_) { /* ②へ */ }
-
-  // ② LINEの共有画面（設定不要のフォールバック）
-  const url = "https://line.me/R/share?text=" + encodeURIComponent(text);
-  try {
-    liff.openWindow({ url, external: false });
-  } catch(_) {
-    location.href = url;
-  }
-}
 </script>
+
 </body>
 </html>
