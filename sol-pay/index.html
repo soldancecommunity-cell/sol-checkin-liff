@@ -2114,6 +2114,7 @@ async function startPayWith_(plan, pick){
     url.searchParams.set("yyyymm", pick.picked ? pick.ym : yyyymmNow());
     if (pick.picked) url.searchParams.set("month_pick", "1"); // ★今月分／来月分を選んだ
     url.searchParams.set("member_id", memberId); // ★必須
+    if (pick.konbiniReplace) url.searchParams.set("konbini_replace", "1"); // ★前のコンビニの番号を取り消して申し込む
 
     const res = await jsonp(url.toString());
 
@@ -2141,6 +2142,16 @@ async function startPayWith_(plan, pick){
       // ★ 月謝の重複防止（2026-12）：もう月謝を契約中・支払い失敗中 → 案内のポップアップ（二重の申し込みを止める）
       if (code === "already_subscribed" || code === "subscription_payment_issue") {
         showSubscribedGuide_(res);
+        setButtonsEnabled(true);
+        if (btn){ btn.innerHTML = original; btn.disabled = false; }
+        setPill("ok", "準備OK");
+        paying = false;
+        return;
+      }
+
+      // ★ コンビニの番号を出したまま、同じ月をもう一度申し込んだ（2026-12）
+      if (code === "konbini_waiting" || code === "konbini_cancel_failed") {
+        showKonbiniWaitingGuide_(res, plan, pick);
         setButtonsEnabled(true);
         if (btn){ btn.innerHTML = original; btn.disabled = false; }
         setPill("ok", "準備OK");
@@ -2358,6 +2369,37 @@ function renderContractCard_(r){
 }
 
 /** 月謝を申し込もうとしたが、もう契約中・支払い失敗中だったとき */
+/** ★ 2026-12：コンビニの番号がもう出ている時の案内（二重のお支払いを防ぐ） */
+function showKonbiniWaitingGuide_(res, plan, pick){
+  const month = Number(String(res.yyyymm || "").slice(4, 6)) || "";
+  const url = /^https:\/\/[a-z0-9.-]+\.stripe\.com\//i.test(String(res.voucher_url || "")) ? String(res.voucher_url) : "";
+  const until = res.expires_text ? `<p>お支払い期限：<b>${escapeHtml(res.expires_text)}</b></p>` : "";
+  const open = { label: "支払い番号を見る", onClick: () => { location.href = url; } };
+  if (res.code === "konbini_cancel_failed") {
+    openGuide_({
+      icon: "🏪", iconWarn: true,
+      title: "前のお支払い番号を\n取り消せませんでした",
+      html: `<p>二重のお支払いを防ぐため、新しいお申し込みを止めました。</p>${until}
+             <p>コンビニでお支払い済みの場合は、しばらくすると反映されます。お困りのときは公式LINEへご連絡ください。</p>`,
+      buttons: (url ? [open] : []).concat([{ label: "閉じる", kind: "text" }])
+    });
+    return;
+  }
+  openGuide_({
+    icon: "🏪",
+    title: `${month}月分のコンビニ払いが\nまだ済んでいません`,
+    html: `<p>お支払い番号がもう発行されています。コンビニでお支払いください。</p>${until}
+           <p class="guideNote">別の方法で払うと、前の番号は使えなくなります。</p>`,
+    buttons: (url ? [open] : []).concat([
+      { label: "別の方法で払う", kind: "ghost", onClick: () => {
+        closeGuide_();
+        startPayWith_(plan, Object.assign({}, pick, { konbiniReplace: true }));
+      } },
+      { label: "閉じる", kind: "text" }
+    ])
+  });
+}
+
 function showSubscribedGuide_(res){
   res = res || {};
   const plan = escapeHtml(res.plan_label || '月謝プラン');
