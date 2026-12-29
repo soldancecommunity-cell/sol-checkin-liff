@@ -1,6 +1,17 @@
 /* マイページ (mypage.html) only — everything else comes from app.css, so it looks like the check-in app */
+/* every button has the same width, so the white thumb (feel.js) sits on the chosen one whatever the names are */
+.mp-members { grid-auto-columns: minmax(0, 1fr); }
 .mp-members button { min-height: 48px; }
 .mp-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.mp-chip .ellipsis { min-width: 0; }
+/* 3 members or more: the name goes under the picture; when they no longer fit, the row is moved sideways */
+.mp-members.many { grid-auto-columns: minmax(80px, 1fr); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.mp-members.many::-webkit-scrollbar { display: none; }
+.mp-members.many button { padding: 8px 4px; }
+.mp-members.many .mp-chip { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mp-members.many .mp-chip .ellipsis { max-width: 100%; }
+[data-ui="2"] .mp-members.many { touch-action: pan-x pan-y; }
+[data-ui="2"] .mp-members.many .seg-thumb { width: max(80px, calc((100% - 6px) / var(--n))); }
 .mp-chip .avatar.sm { width: 28px; height: 28px; font-size: 12px; flex: 0 0 auto; }
 .mp-big { font-weight: 900; font-size: 26px; line-height: 1; }
 .menu .mp-mt { display: block; font-weight: 800; font-size: 16px; line-height: 1.35; }
