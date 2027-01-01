@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>SoL お知らせの登録</title>
+  <style>
+    :root { --ink: #1c1b1a; --sub: #6b6862; --line: #e7e3dc; --bg: #f7f5f1; --card: #fff; --go: #1c1b1a; --ok: #1f8a4c; --warn: #b4690e; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; -webkit-text-size-adjust: 100%; }
+    main { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+    .card { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 32px 24px 24px; text-align: center; }
+    .mark { width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; line-height: 1; background: #f0ede7; color: var(--sub); }
+    .card[data-kind="ok"] .mark { background: #e4f4ea; color: var(--ok); }
+    .card[data-kind="tomodachi"] .mark, .card[data-kind="matsu"] .mark, .card[data-kind="kakunin"] .mark { background: #fbf0df; color: var(--warn); }
+    .card[data-kind="machi"] .mark { animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    @media (prefers-reduced-motion: reduce) { .card[data-kind="machi"] .mark { animation: none; } }
+    h1 { margin: 0 0 10px; font-size: 22px; line-height: 1.4; font-weight: 700; }
+    p { margin: 0; font-size: 16px; line-height: 1.8; color: var(--sub); }
+    .buttons { margin-top: 28px; display: grid; gap: 10px; }
+    button { appearance: none; width: 100%; min-height: 54px; border-radius: 14px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; }
+    button.main { background: var(--go); border-color: var(--go); color: #fff; }
+    button:active { opacity: .8; }
+    button:focus-visible { outline: 3px solid #7aa7ff; outline-offset: 2px; }
+    .foot { margin-top: 18px; font-size: 13px; color: var(--sub); }
+  </style>
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+</head>
+<body>
+  <main>
+    <section class="card" id="card" data-kind="machi" aria-live="polite">
+      <div class="mark" id="mark" aria-hidden="true">…</div>
+      <h1 id="title">登録しています…</h1>
+      <p id="text">そのまま、少しお待ちください。</p>
+      <div class="buttons" id="buttons"></div>
+      <div class="foot">SoL Dance Community</div>
+    </section>
+  </main>
+  <script>
+    // 画面の部品（touroku.js）が読みこめなかった時のため：15秒たっても動き出していなければ、待たせ続けずに知らせる
+    setTimeout(function () {
+      var c = document.getElementById('card');
+      if (!c || c.dataset.ugoita) return;
+      c.dataset.kind = 'matsu';
+      document.getElementById('mark').textContent = '…';
+      document.getElementById('title').textContent = '画面を開けませんでした';
+      document.getElementById('text').textContent = '電波のよい所で、この画面をいちど閉じて、チェックインの画面からもう一度お試しください。';
+    }, 15000);
+  </script>
+  <script src="config.js?v=202701010556"></script>
+  <script src="touroku-config.js?v=202701010556"></script>
+  <script type="module" src="js/main-touroku.202701010556.js"></script>
+</body>
+</html>
